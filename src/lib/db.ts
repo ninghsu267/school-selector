@@ -90,6 +90,54 @@ export async function searchSchools(query: string): Promise<School[]> {
   );
 }
 
+export async function filterSchools(filters: {
+  search: string;
+  band: string;
+  type: string;
+  language: string;
+  district: string;
+  gender: string;
+}): Promise<School[]> {
+  const db = await getDB();
+  let schools = await db.getAll('schools');
+
+  // Filter by search
+  if (filters.search) {
+    const searchLower = filters.search.toLowerCase();
+    schools = schools.filter(s =>
+      s.name.toLowerCase().includes(searchLower) ||
+      s.district.toLowerCase().includes(searchLower)
+    );
+  }
+
+  // Filter by band
+  if (filters.band) {
+    schools = schools.filter(s => s.band === filters.band);
+  }
+
+  // Filter by type
+  if (filters.type) {
+    schools = schools.filter(s => s.type === filters.type);
+  }
+
+  // Filter by language/instruction mode
+  if (filters.language) {
+    schools = schools.filter(s => s.instructionMode === filters.language || s.language === filters.language);
+  }
+
+  // Filter by district
+  if (filters.district) {
+    schools = schools.filter(s => s.district === filters.district);
+  }
+
+  // Filter by gender
+  if (filters.gender) {
+    schools = schools.filter(s => s.gender === filters.gender);
+  }
+
+  return schools;
+}
+
 // Application operations
 export async function getAllApplications(): Promise<Application[]> {
   const db = await getDB();
