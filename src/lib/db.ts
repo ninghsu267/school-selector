@@ -1,0 +1,191 @@
+import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
+import type { School, Application, ApplicationStatus, DashboardStats } from '../types';
+
+interface SchoolTrackerDB extends DBSchema {
+  schools: {
+    key: string;
+    value: School;
+    indexes: {
+      'by-name': string;
+      'by-band': string;
+      'by-district': string;
+    };
+  };
+  applications: {
+    key: string;
+    value: Application;
+    indexes: {
+      'by-school': string;
+      'by-status': string;
+      'by-updated': number;
+    };
+  };
+}
+
+const DB_NAME = 'SchoolTrackerDB';
+const DB_VERSION = 1;
+
+let dbPromise: Promise<IDBPDatabase<SchoolTrackerDB>> | null = null;
+
+export function getDB(): Promise<IDBPDatabase<SchoolTrackerDB>> {
+  if (!dbPromise) {
+    dbPromise = openDB<SchoolTrackerDB>(DB_NAME, DB_VERSION, {
+      upgrade(db) {
+        // Schools store
+        if (!db.objectStoreNames.contains('schools')) {
+          const schoolStore = db.createObjectStore('schools', { keyPath: 'id' });
+          schoolStore.createIndex('by-name', 'name');
+          schoolStore.createIndex('by-band', 'band');
+          schoolStore.createIndex('by-district', 'district');
+        }
+
+        // Applications store
+        if (!db.objectStoreNames.contains('applications')) {
+          const appStore = db.createObjectStore('applications', { keyPath: 'id' });
+          appStore.createIndex('by-school', 'schoolId');
+          appStore.createIndex('by-status', 'status');
+          appStore.createIndex('by-updated', 'updatedAt');
+        }
+      },
+    });
+  }
+  return dbPromise;
+}
+
+// School operations
+export async function getAllSchools(): Promise<School[]> {
+  const db = await getDB();
+  return db.getAll('schools');
+}
+
+export async function getSchoolById(id: string): Promise<School | undefined> {
+  const db = await getDB();
+  return db.get('schools', id);
+}
+
+export async function addSchool(school: School): Promise<void> {
+  const db = await getDB();
+  await db.put('schools', school);
+}
+
+export async function addSchools(schools: School[]): Promise<void> {
+  const db = await getDB();
+  const tx = db.transaction('schools', 'readwrite');
+  await Promise.all([
+    ...schools.map(school => tx.store.put(school)),
+    tx.done,
+  ]);
+}
+
+export async function searchSchools(query: string): Promise<School[]> {
+  const db = await getDB();
+  const allSchools = await db.getAll('schools');
+  const lowerQuery = query.toLowerCase();
+  return allSchools.filter(
+    school =>
+      school.name.toLowerCase().includes(lowerQuery) ||
+      school.district.toLowerCase().includes(lowerQuery) ||
+      school.band.toLowerCase().includes(lowerQuery)
+  );
+}
+
+// Application operations
+export async function getAllApplications(): Promise<Application[]> {
+  const db = await getDB();
+  return db.getAll('applications');
+}
+
+export async function getApplicationById(id: string): Promise<Application | undefined> {
+  const db = await getDB();
+  return db.get('applications', id);
+}
+
+export async function getApplicationBySchoolId(schoolId: string): Promise<Application | undefined> {
+  const db = await getDB();
+  const apps = await db.getAllFromIndex('applications', 'by-school', schoolId);
+  return apps[0];
+}
+
+export async function addApplication(application: Application): Promise<void> {
+  const db = await getDB();
+  await db.put('applications', application);
+}
+
+export async function updateApplication(application: Application): Promise<void> {
+  const db = await getDB();
+  await db.put('applications', application);
+}
+
+export async function deleteApplication(id: string): Promise<void> {
+  const db = await getDB();
+  await db.delete('applications', id);
+}
+
+export async function getApplicationsByStatus(status: ApplicationStatus): Promise<Application[]> {
+  const db = await getDB();
+  return db.getAllFromIndex('applications', 'by-status', status);
+}
+
+// Dashboard stats
+export async function getDashboardStats(): Promise<DashboardStats> {
+  const db = await getDB();
+  const applications = await db.getAll('applications');
+
+  const statusBreakdown: Record<ApplicationStatus, number> = {
+    '待提交': 0,
+    '已提交': 0,
+    '待考试': 0,
+    '已考试': 0,
+    '面试中': 0,
+    '已录取': 0,
+    '已拒绝': 0,
+    '已退出': 0,
+  };
+
+  let pendingSubmission = 0;
+  let upcomingEvents = 0;
+  const now = new Date();
+  const weekFromNow = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
+
+  for (const app of applications) {
+    statusBreakdown[app.status]++;
+
+    if (app.status === '待提交') {
+      pendingSubmission++;
+    }
+
+    // Check for upcoming events within 7 days
+    const examDate = app.examDate ? new Date(app.examDate) : null;
+    const interviewDate = app.interviewDate ? new Date(app.interviewDate) : null;
+
+    if (examDate && examDate >= now && examDate <= weekFromNow) {
+      upcomingEvents++;
+    }
+    if (interviewDate && interviewDate >= now && interviewDate <= weekFromNow) {
+      upcomingEvents++;
+    }
+  }
+
+  const completed = statusBreakdown['已录取'] + statusBreakdown['已拒绝'] + statusBreakdown['已退出'];
+
+  return {
+    totalTracked: applications.length,
+    pendingSubmission,
+    upcomingEvents,
+    completed,
+    statusBreakdown,
+  };
+}
+
+// Database management
+export async function needsInitialSeed(): Promise<boolean> {
+  const db = await getDB();
+  const count = await db.count('schools');
+  return count === 0;
+}
+
+export async function clearAllData(): Promise<void> {
+  const db = await getDB();
+  await db.clear('schools');
+  await db.clear('applications');
+}
