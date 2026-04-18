@@ -1,5 +1,6 @@
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
 import type { School, Application, ApplicationStatus, DashboardStats } from '../types';
+import schoolsData from '../../public/data/schools.json';
 
 interface SchoolTrackerDB extends DBSchema {
   schools: {
@@ -188,4 +189,20 @@ export async function clearAllData(): Promise<void> {
   const db = await getDB();
   await db.clear('schools');
   await db.clear('applications');
+}
+
+// Seed schools from JSON data
+export async function seedSchoolsIfNeeded(): Promise<void> {
+  const db = await getDB();
+  const count = await db.count('schools');
+
+  if (count === 0) {
+    const schools = schoolsData as School[];
+    const tx = db.transaction('schools', 'readwrite');
+    await Promise.all([
+      ...schools.map(school => tx.store.put(school)),
+      tx.done,
+    ]);
+    console.log(`Seeded ${schools.length} schools`);
+  }
 }
