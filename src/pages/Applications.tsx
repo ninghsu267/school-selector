@@ -1,7 +1,94 @@
+import { useState, useEffect, useCallback } from 'react';
+import StatusTabs from '../components/applications/StatusTabs';
+import ApplicationCard from '../components/applications/ApplicationCard';
+import ApplicationEdit from '../components/applications/ApplicationEdit';
+import { getAllApplications, updateApplication, deleteApplication } from '../lib/db';
+import type { Application } from '../types';
+import { APPLICATION_STATUSES } from '../lib/utils';
+
 export default function Applications() {
+  const [applications, setApplications] = useState<Application[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [activeStatus, setActiveStatus] = useState('');
+  const [editingApp, setEditingApp] = useState<Application | null>(null);
+
+  const loadApplications = useCallback(async () => {
+    setLoading(true);
+    const apps = await getAllApplications();
+    // Sort by updatedAt descending
+    setApplications(apps.sort((a, b) => b.updatedAt - a.updatedAt));
+    setLoading(false);
+  }, []);
+
+  useEffect(() => {
+    loadApplications();
+  }, [loadApplications]);
+
+  const filteredApps = activeStatus
+    ? applications.filter((app) => app.status === activeStatus)
+    : applications;
+
+  const statusCounts = APPLICATION_STATUSES.reduce((acc, status) => {
+    acc[status] = applications.filter((app) => app.status === status).length;
+    return acc;
+  }, {} as Record<string, number>);
+
+  const handleSave = async (updatedApp: Application) => {
+    await updateApplication(updatedApp);
+    await loadApplications();
+  };
+
+  const handleDelete = async (id: string) => {
+    if (confirm('確定要從追蹤清單中移除此學校嗎？')) {
+      await deleteApplication(id);
+      await loadApplications();
+    }
+  };
+
   return (
-    <div>
-      <h1 className="text-2xl font-bold">Applications</h1>
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <h1 className="text-2xl font-bold">報名追蹤 My Applications</h1>
+        <p className="text-gray-500">{filteredApps.length} 項申請</p>
+      </div>
+
+      <StatusTabs
+        activeStatus={activeStatus}
+        onChange={setActiveStatus}
+        counts={statusCounts}
+      />
+
+      {loading ? (
+        <div className="grid grid-cols-2 gap-4">
+          {[1, 2, 3, 4].map((i) => (
+            <div key={i} className="h-48 bg-gray-100 rounded-lg animate-pulse" />
+          ))}
+        </div>
+      ) : filteredApps.length === 0 ? (
+        <div className="text-center py-12 text-gray-500">
+          <p>尚無申請記錄</p>
+          <p className="text-sm mt-2">前往「學校庫」新增學校至追蹤清單</p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-2 gap-4">
+          {filteredApps.map((app) => (
+            <ApplicationCard
+              key={app.id}
+              application={app}
+              onEdit={() => setEditingApp(app)}
+              onDelete={() => handleDelete(app.id)}
+            />
+          ))}
+        </div>
+      )}
+
+      {editingApp && (
+        <ApplicationEdit
+          application={editingApp}
+          onSave={handleSave}
+          onClose={() => setEditingApp(null)}
+        />
+      )}
     </div>
   );
 }
