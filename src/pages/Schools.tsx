@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect } from 'react';
 import SchoolFilters from '../components/schools/SchoolFilters';
 import SchoolTable from '../components/schools/SchoolTable';
 import SchoolDetail from '../components/schools/SchoolDetail';
@@ -20,22 +20,22 @@ export default function Schools() {
     gender: '',
   });
 
-  const loadSchools = useCallback(async () => {
-    setLoading(true);
-    if (filters.search || filters.band || filters.type ||
-        filters.language || filters.district || filters.gender) {
-      const results = await filterSchools(filters);
-      setSchools(results);
-    } else {
-      const all = await getAllSchools();
-      setSchools(all);
-    }
-    setLoading(false);
-  }, [filters]);
-
+  // Load schools based on filters
   useEffect(() => {
+    async function loadSchools() {
+      setLoading(true);
+      if (filters.search || filters.band || filters.type ||
+          filters.language || filters.district || filters.gender) {
+        const results = await filterSchools(filters);
+        setSchools(results);
+      } else {
+        const all = await getAllSchools();
+        setSchools(all);
+      }
+      setLoading(false);
+    }
     loadSchools();
-  }, [loadSchools]);
+  }, [filters]);
 
   const handleSelectSchool = async (school: School) => {
     setSelectedSchool(school);

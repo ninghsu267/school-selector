@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect } from 'react';
 import StatusTabs from '../components/applications/StatusTabs';
 import ApplicationCard from '../components/applications/ApplicationCard';
 import ApplicationEdit from '../components/applications/ApplicationEdit';
@@ -12,17 +12,19 @@ export default function Applications() {
   const [activeStatus, setActiveStatus] = useState('');
   const [editingApp, setEditingApp] = useState<Application | null>(null);
 
-  const loadApplications = useCallback(async () => {
-    setLoading(true);
+  // Load applications from IndexedDB
+  const loadApplications = async () => {
     const apps = await getAllApplications();
     // Sort by updatedAt descending
     setApplications(apps.sort((a, b) => b.updatedAt - a.updatedAt));
     setLoading(false);
-  }, []);
+  };
 
+  // Initial load
   useEffect(() => {
     loadApplications();
-  }, [loadApplications]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const filteredApps = activeStatus
     ? applications.filter((app) => app.status === activeStatus)
