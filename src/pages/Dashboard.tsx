@@ -2,9 +2,10 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import StatsCards from '../components/dashboard/StatsCards';
 import QuickActions from '../components/dashboard/QuickActions';
-import RecentActivity from '../components/dashboard/RecentActivity';
-import { getDashboardStats, getAllApplications, seedSchoolsIfNeeded } from '../lib/db';
+import { getDashboardStats, getAllApplications, seedSchoolsIfNeeded, updateApplication, deleteApplication } from '../lib/db';
 import type { DashboardStats, Application } from '../types';
+import ApplicationCard from '../components/applications/ApplicationCard';
+import ApplicationEdit from '../components/applications/ApplicationEdit';
 
 export default function Dashboard() {
   const navigate = useNavigate();
@@ -26,19 +27,22 @@ export default function Dashboard() {
   });
   const [applications, setApplications] = useState<Application[]>([]);
   const [loading, setLoading] = useState(true);
+  const [editingApp, setEditingApp] = useState<Application | null>(null);
+
+  const loadApplications = async () => {
+    await seedSchoolsIfNeeded();
+    const [statsData, apps] = await Promise.all([
+      getDashboardStats(),
+      getAllApplications(),
+    ]);
+    setStats(statsData);
+    setApplications(apps.sort((a, b) => b.updatedAt - a.updatedAt));
+    setLoading(false);
+  };
 
   useEffect(() => {
-    async function loadData() {
-      await seedSchoolsIfNeeded();
-      const [statsData, apps] = await Promise.all([
-        getDashboardStats(),
-        getAllApplications(),
-      ]);
-      setStats(statsData);
-      setApplications(apps);
-      setLoading(false);
-    }
-    loadData();
+    loadApplications();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const handleAddSchool = () => navigate('/schools');
@@ -54,10 +58,22 @@ export default function Dashboard() {
     URL.revokeObjectURL(url);
   };
 
+  const handleSave = async (updatedApp: Application) => {
+    await updateApplication(updatedApp);
+    await loadApplications();
+  };
+
+  const handleDelete = async (id: string) => {
+    if (confirm('确定要从追踪清单中移除此学校吗？')) {
+      await deleteApplication(id);
+      await loadApplications();
+    }
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">總覽 Dashboard</h1>
+        <h1 className="text-2xl font-bold">总览 Dashboard</h1>
         <QuickActions
           onAddSchool={handleAddSchool}
           onExport={handleExport}
@@ -66,31 +82,45 @@ export default function Dashboard() {
 
       <StatsCards stats={stats} loading={loading} />
 
-      <div className="grid grid-cols-2 gap-6">
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
-          <h2 className="text-lg font-semibold mb-4">狀態分佈 Status Breakdown</h2>
-          {loading ? (
-            <div className="h-48 bg-gray-100 rounded animate-pulse" />
-          ) : (
-            <div className="space-y-2">
-              {Object.entries(stats.statusBreakdown).map(([status, count]) => (
-                <div key={status} className="flex items-center gap-2">
-                  <div className="w-24 text-sm text-gray-600">{status}</div>
-                  <div className="flex-1 h-2 bg-gray-100 rounded overflow-hidden">
-                    <div
-                      className="h-full bg-blue-500"
-                      style={{ width: `${(count / stats.totalTracked) * 100 || 0}%` }}
-                    />
-                  </div>
-                  <div className="w-8 text-sm text-gray-600 text-right">{count}</div>
-                </div>
-              ))}
-            </div>
-          )}
+      {/* Application Tracking List */}
+      <div className="bg-white rounded-lg shadow-sm border border-gray-200">
+        <div className="p-4 border-b border-gray-200 flex items-center justify-between">
+          <h2 className="text-lg font-semibold">我的申请 My Applications</h2>
+          <p className="text-gray-500 text-sm">{applications.length} 项申请</p>
         </div>
 
-        <RecentActivity applications={applications} />
+        {loading ? (
+          <div className="p-4 grid grid-cols-2 gap-4">
+            {[1, 2, 3, 4].map((i) => (
+              <div key={i} className="h-40 bg-gray-100 rounded-lg animate-pulse" />
+            ))}
+          </div>
+        ) : applications.length === 0 ? (
+          <div className="p-8 text-center text-gray-500">
+            <p>尚无申请记录</p>
+            <p className="text-sm mt-2">前往「学校库」新增学校至追踪清单</p>
+          </div>
+        ) : (
+          <div className="p-4 grid grid-cols-2 gap-4">
+            {applications.map((app) => (
+              <ApplicationCard
+                key={app.id}
+                application={app}
+                onEdit={() => setEditingApp(app)}
+                onDelete={() => handleDelete(app.id)}
+              />
+            ))}
+          </div>
+        )}
       </div>
+
+      {editingApp && (
+        <ApplicationEdit
+          application={editingApp}
+          onSave={handleSave}
+          onClose={() => setEditingApp(null)}
+        />
+      )}
     </div>
   );
 }

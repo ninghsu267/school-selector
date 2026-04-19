@@ -9,7 +9,7 @@ interface StatsCardsProps {
 export default function StatsCards({ stats, loading }: StatsCardsProps) {
   const cards = [
     {
-      title: '追蹤學校',
+      title: '追踪学校',
       titleEn: 'Total Tracked',
       value: stats.totalTracked,
       icon: GraduationCap,
@@ -23,7 +23,7 @@ export default function StatsCards({ stats, loading }: StatsCardsProps) {
       color: 'bg-yellow-500',
     },
     {
-      title: '近期活動',
+      title: '近期活动',
       titleEn: 'Upcoming Events',
       value: stats.upcomingEvents,
       icon: Calendar,

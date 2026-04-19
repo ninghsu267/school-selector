@@ -12,21 +12,21 @@ export function generateId(): string {
   return crypto.randomUUID();
 }
 
-// Format date to zh-TW locale
+// Format date to zh-CN locale
 export function formatDate(date: string | null | undefined): string {
   if (!date) return '-';
   const d = new Date(date);
-  return d.toLocaleDateString('zh-TW', {
+  return d.toLocaleDateString('zh-CN', {
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
   });
 }
 
-// Format timestamp to zh-TW locale
+// Format timestamp to zh-CN locale
 export function formatDateTime(timestamp: number): string {
   const d = new Date(timestamp);
-  return d.toLocaleString('zh-TW', {
+  return d.toLocaleString('zh-CN', {
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
@@ -108,9 +108,9 @@ export const BANDS = [
 export const SCHOOL_TYPES = [
   '官立',
   '津贴',
-  '直資',
+  '直资',
   '私立',
-  '國際',
+  '国际',
 ];
 
 export const LANGUAGES = [
@@ -118,29 +118,29 @@ export const LANGUAGES = [
   '英文',
   '中英文',
   '普教中',
-  '普粵',
-  '國語',
+  '普粤',
+  '国语',
 ];
 
 export const DISTRICTS = [
-  '中西區',
-  '灣仔區',
-  '東區',
-  '南區',
-  '油尖旺區',
-  '深水埗區',
-  '九龍城區',
-  '黃大仙區',
-  '觀塘區',
-  '北區',
-  '大埔區',
-  '沙田區',
-  '西貢區',
-  '荃灣區',
-  '屯門區',
-  '元朗區',
-  '葵青區',
-  '離島區',
+  '中西区',
+  '湾仔区',
+  '东区',
+  '南区',
+  '油尖旺区',
+  '深水埗区',
+  '九龙城区',
+  '黄大仙区',
+  '观塘区',
+  '北区',
+  '大埔区',
+  '沙田区',
+  '西贡区',
+  '荃湾区',
+  '屯门区',
+  '元朗区',
+  '葵青区',
+  '离岛区',
 ];
 
 export const GENDERS = [
@@ -152,21 +152,21 @@ export const GENDERS = [
 export const INSTRUCTION_MODES = [
   '全日制',
   '半日制',
-  '彈性上課時間',
+  '弹性上课时间',
 ];
 
 export const NETWORKS = [
-  '直接資助計劃',
-  '私立獨立計劃',
-  '國際文憑組織',
-  '劍橋國際考試',
+  '直接资助计划',
+  '私立独立计划',
+  '国际文凭组织',
+  '剑桥国际考试',
   '其他',
 ];
 
 export const APPLICATION_METHODS = [
-  '自行分配學位',
+  '自行分配学位',
   '中央派位',
-  '叩門',
-  '直接申請',
-  '推薦',
+  '叩门',
+  '直接申请',
+  '推荐',
 ];

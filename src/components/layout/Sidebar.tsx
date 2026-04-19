@@ -1,12 +1,11 @@
 import { Link, useLocation } from 'react-router-dom';
 import { cn } from '../../lib/utils';
-import { LayoutDashboard, GraduationCap, FileText, Settings } from 'lucide-react';
+import { LayoutDashboard, GraduationCap, Settings } from 'lucide-react';
 
 const navItems = [
-  { path: '/dashboard', label: '總覽', icon: LayoutDashboard },
-  { path: '/schools', label: '學校庫', icon: GraduationCap },
-  { path: '/applications', label: '報名追蹤', icon: FileText },
-  { path: '/settings', label: '設定', icon: Settings },
+  { path: '/dashboard', label: '总览', icon: LayoutDashboard },
+  { path: '/schools', label: '学校库', icon: GraduationCap },
+  { path: '/settings', label: '设置', icon: Settings },
 ];
 
 export default function Sidebar() {
@@ -15,7 +14,7 @@ export default function Sidebar() {
   return (
     <aside className="fixed left-0 top-0 h-screen w-64 bg-white border-r border-gray-200 p-4">
       <div className="mb-8">
-        <h1 className="text-xl font-bold text-gray-900">升學追蹤</h1>
+        <h1 className="text-xl font-bold text-gray-900">升学追踪</h1>
         <p className="text-sm text-gray-500">School Application Tracker</p>
       </div>
 

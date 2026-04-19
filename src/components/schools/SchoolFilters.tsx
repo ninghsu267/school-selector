@@ -42,7 +42,7 @@ export default function SchoolFilters({ filters, onChange }: SchoolFiltersProps)
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
         <input
           type="text"
-          placeholder="搜尋學校名稱或地區..."
+          placeholder="搜索学校名称或地区..."
           value={filters.search}
           onChange={handleSearchChange}
           className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
@@ -65,7 +65,7 @@ export default function SchoolFilters({ filters, onChange }: SchoolFiltersProps)
           onChange={(e) => handleSelectChange('type', e.target.value)}
           value={filters.type}
         >
-          <option value="">所有類型</option>
+          <option value="">所有类型</option>
           {SCHOOL_TYPES.map(t => <option key={t} value={t}>{t}</option>)}
         </select>
 
@@ -74,7 +74,7 @@ export default function SchoolFilters({ filters, onChange }: SchoolFiltersProps)
           onChange={(e) => handleSelectChange('language', e.target.value)}
           value={filters.language}
         >
-          <option value="">所有教學語言</option>
+          <option value="">所有教学语言</option>
           {LANGUAGES.map(l => <option key={l} value={l}>{l}</option>)}
         </select>
 
@@ -83,7 +83,7 @@ export default function SchoolFilters({ filters, onChange }: SchoolFiltersProps)
           onChange={(e) => handleSelectChange('district', e.target.value)}
           value={filters.district}
         >
-          <option value="">所有地區</option>
+          <option value="">所有地区</option>
           {DISTRICTS.map(d => <option key={d} value={d}>{d}</option>)}
         </select>
 
@@ -92,7 +92,7 @@ export default function SchoolFilters({ filters, onChange }: SchoolFiltersProps)
           onChange={(e) => handleSelectChange('gender', e.target.value)}
           value={filters.gender}
         >
-          <option value="">所有性別</option>
+          <option value="">所有性别</option>
           {GENDERS.map(g => <option key={g} value={g}>{g}</option>)}
         </select>
 
@@ -102,7 +102,7 @@ export default function SchoolFilters({ filters, onChange }: SchoolFiltersProps)
             className="flex items-center gap-1 px-3 py-1.5 text-sm text-gray-600 hover:text-gray-900"
           >
             <X className="w-4 h-4" />
-            清除篩選
+            清除筛选
           </button>
         )}
       </div>

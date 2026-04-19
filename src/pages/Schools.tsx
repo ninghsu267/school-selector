@@ -46,7 +46,7 @@ export default function Schools() {
   const handleAddToTracking = async (school: School) => {
     const existing = await getApplicationBySchoolId(school.id);
     if (existing) {
-      alert('此學校已在追蹤清單中！');
+      alert('此学校已在追踪清单中！');
       return;
     }
 
@@ -67,14 +67,14 @@ export default function Schools() {
 
     await addApplication(newApp);
     setSelectedSchool(null);
-    alert('已加入追蹤清單！');
+    alert('已加入追踪清单！');
   };
 
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">學校庫 Schools Database</h1>
-        <p className="text-gray-500">{schools.length} 間學校</p>
+        <h1 className="text-2xl font-bold">学校库 Schools Database</h1>
+        <p className="text-gray-500">{schools.length} 间学校</p>
       </div>
 
       <SchoolFilters filters={filters} onChange={setFilters} />

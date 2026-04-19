@@ -16,7 +16,7 @@ export interface School {
   website: string;
 }
 
-// Application Status Enum
+// Application Status Enum (Simplified Chinese)
 export type ApplicationStatus =
   | '待提交'
   | '已提交'

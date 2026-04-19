@@ -26,24 +26,24 @@ export default function SchoolDetail({ school, onClose, onAddToTracking, isAlrea
               <p className="font-medium">{school.band || '-'}</p>
             </div>
             <div>
-              <label className="text-sm text-gray-500">類型</label>
+              <label className="text-sm text-gray-500">类型</label>
               <p className="font-medium">{school.type || '-'}</p>
             </div>
             <div>
-              <label className="text-sm text-gray-500">教學語言</label>
+              <label className="text-sm text-gray-500">教学语言</label>
               <p className="font-medium">{school.instructionMode || '-'}</p>
             </div>
             <div>
-              <label className="text-sm text-gray-500">地區</label>
+              <label className="text-sm text-gray-500">地区</label>
               <p className="font-medium">{school.district || '-'}</p>
             </div>
             <div>
-              <label className="text-sm text-gray-500">性別</label>
+              <label className="text-sm text-gray-500">性别</label>
               <p className="font-medium">{school.gender || '-'}</p>
             </div>
             <div>
-              <label className="text-sm text-gray-500">學費</label>
-              <p className="font-medium">{school.tuition || '免費'}</p>
+              <label className="text-sm text-gray-500">学费</label>
+              <p className="font-medium">{school.tuition || '免费'}</p>
             </div>
           </div>
 
@@ -61,7 +61,7 @@ export default function SchoolDetail({ school, onClose, onAddToTracking, isAlrea
             <div className="flex items-center gap-2">
               <Phone className="w-4 h-4 text-gray-400 flex-shrink-0" />
               <div>
-                <label className="text-sm text-gray-500">電話</label>
+                <label className="text-sm text-gray-500">电话</label>
                 <p className="font-medium">{school.phone}</p>
               </div>
             </div>
@@ -71,7 +71,7 @@ export default function SchoolDetail({ school, onClose, onAddToTracking, isAlrea
             <div className="flex items-center gap-2">
               <Mail className="w-4 h-4 text-gray-400 flex-shrink-0" />
               <div>
-                <label className="text-sm text-gray-500">電郵</label>
+                <label className="text-sm text-gray-500">电邮</label>
                 <a
                   href={`mailto:${school.email}`}
                   className="font-medium text-blue-600 hover:underline"
@@ -86,7 +86,7 @@ export default function SchoolDetail({ school, onClose, onAddToTracking, isAlrea
             <div className="flex items-center gap-2">
               <Globe className="w-4 h-4 text-gray-400 flex-shrink-0" />
               <div>
-                <label className="text-sm text-gray-500">網站</label>
+                <label className="text-sm text-gray-500">网站</label>
                 <a
                   href={school.website}
                   target="_blank"
@@ -106,7 +106,7 @@ export default function SchoolDetail({ school, onClose, onAddToTracking, isAlrea
             onClick={onClose}
             className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
           >
-            關閉
+            关闭
           </button>
           <button
             onClick={onAddToTracking}
@@ -117,7 +117,7 @@ export default function SchoolDetail({ school, onClose, onAddToTracking, isAlrea
                 : 'bg-blue-600 text-white hover:bg-blue-700'
             }`}
           >
-            {isAlreadyTracked ? '已加入追蹤' : '加入追蹤'}
+            {isAlreadyTracked ? '已加入追踪' : '加入追踪'}
           </button>
         </div>
       </div>

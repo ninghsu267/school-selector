@@ -10,7 +10,7 @@ interface ApplicationCardProps {
 
 export default function ApplicationCard({ application, onEdit, onDelete }: ApplicationCardProps) {
   return (
-    <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
+    <div className="bg-gray-50 rounded-lg border border-gray-200 p-4">
       <div className="flex items-start justify-between">
         <div className="flex-1">
           <h3 className="font-semibold text-lg">{application.schoolName}</h3>
@@ -40,25 +40,25 @@ export default function ApplicationCard({ application, onEdit, onDelete }: Appli
           <p className="font-medium">{formatDate(application.submitDate)}</p>
         </div>
         <div>
-          <span className="text-gray-500">考試日期</span>
+          <span className="text-gray-500">考试日期</span>
           <p className="font-medium">{formatDate(application.examDate)}</p>
         </div>
         <div>
-          <span className="text-gray-500">面試日期</span>
+          <span className="text-gray-500">面试日期</span>
           <p className="font-medium">{formatDate(application.interviewDate)}</p>
         </div>
       </div>
 
       {application.applicationMethod && (
         <div className="mt-3 text-sm">
-          <span className="text-gray-500">申請方式：</span>
+          <span className="text-gray-500">申请方式：</span>
           <span className="font-medium">{application.applicationMethod}</span>
         </div>
       )}
 
       {application.notes && (
-        <div className="mt-3 pt-3 border-t">
-          <p className="text-sm text-gray-500">備註：</p>
+        <div className="mt-3 pt-3 border-t border-gray-200">
+          <p className="text-sm text-gray-500">备注：</p>
           <p className="text-sm">{application.notes}</p>
         </div>
       )}

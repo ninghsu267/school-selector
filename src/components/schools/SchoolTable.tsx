@@ -22,12 +22,12 @@ export default function SchoolTable({ schools, onSelect, loading }: SchoolTableP
         <table className="w-full">
           <thead className="bg-gray-50 border-b border-gray-200">
             <tr>
-              <th className="px-4 py-3 text-left text-sm font-medium text-gray-500">學校名稱</th>
+              <th className="px-4 py-3 text-left text-sm font-medium text-gray-500">学校名称</th>
               <th className="px-4 py-3 text-left text-sm font-medium text-gray-500">Band</th>
-              <th className="px-4 py-3 text-left text-sm font-medium text-gray-500">類型</th>
-              <th className="px-4 py-3 text-left text-sm font-medium text-gray-500">教學語言</th>
-              <th className="px-4 py-3 text-left text-sm font-medium text-gray-500">地區</th>
-              <th className="px-4 py-3 text-left text-sm font-medium text-gray-500">性別</th>
+              <th className="px-4 py-3 text-left text-sm font-medium text-gray-500">类型</th>
+              <th className="px-4 py-3 text-left text-sm font-medium text-gray-500">教学语言</th>
+              <th className="px-4 py-3 text-left text-sm font-medium text-gray-500">地区</th>
+              <th className="px-4 py-3 text-left text-sm font-medium text-gray-500">性别</th>
               <th className="px-4 py-3"></th>
             </tr>
           </thead>
@@ -35,7 +35,7 @@ export default function SchoolTable({ schools, onSelect, loading }: SchoolTableP
             {schools.length === 0 ? (
               <tr>
                 <td colSpan={7} className="px-4 py-8 text-center text-gray-500">
-                  沒有找到符合條件的學校
+                  没有找到符合条件的学校
                 </td>
               </tr>
             ) : (
@@ -57,7 +57,7 @@ export default function SchoolTable({ schools, onSelect, loading }: SchoolTableP
                   <td className="px-4 py-3 text-gray-600">{school.gender}</td>
                   <td className="px-4 py-3">
                     <button className="text-blue-600 hover:text-blue-800 text-sm font-medium">
-                      查看詳情
+                      查看详情
                     </button>
                   </td>
                 </tr>
