@@ -7,6 +7,7 @@ import {
   updateUser as updateUserDB,
   deleteUser as deleteUserDB,
   getApplicationsByUser,
+  initializeDatabase,
   type User
 } from '../../lib/db-new';
 import { hashPassword, DEFAULT_PASSWORD } from '../../lib/auth-local';
@@ -25,15 +26,19 @@ export default function UserManagement() {
   const loadUsers = async () => {
     setLoading(true);
     try {
+      // Ensure database is initialized
+      await initializeDatabase();
+
       const allUsers = await getAllUsers();
       const usersWithStats = await Promise.all(
-        allUsers.map(async (user) => {
+        (allUsers || []).map(async (user) => {
           const apps = await getApplicationsByUser(user.id);
-          return { ...user, applicationCount: apps.length };
+          return { ...user, applicationCount: apps?.length || 0 };
         })
       );
-      setUsers(usersWithStats);
+      setUsers(usersWithStats || []);
     } catch (error) {
+      console.error('Error loading users:', error);
       message.error('加载用户列表失败');
     } finally {
       setLoading(false);
@@ -88,8 +93,8 @@ export default function UserManagement() {
     }
   };
 
-  const filteredUsers = users.filter((user) =>
-    user.email.toLowerCase().includes(searchTerm.toLowerCase())
+  const filteredUsers = (users || []).filter((user) =>
+    user?.email?.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
   const formatLastLogin = (date: number | null) => {
