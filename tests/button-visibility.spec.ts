@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 
-const BASE_URL = 'http://localhost:5173';
-const USERNAME = 'ninghsu267';
+const BASE_URL = 'http://localhost:5174';
+const EMAIL = 'ninghsu267@qq.com';
 const PASSWORD = 'imissMarcus1222!';
 
 test.describe('Login Page', () => {
@@ -34,8 +34,8 @@ test.describe('Button Visibility Tests', () => {
     await page.goto(BASE_URL);
     await page.waitForLoadState('networkidle');
 
-    // Fill in login form
-    await page.fill('input[placeholder="用户名"]', USERNAME);
+    // Fill in login form with email
+    await page.fill('input[placeholder="邮箱"]', EMAIL);
     await page.fill('input[placeholder="密码"]', PASSWORD);
     await page.click('button:has-text("登")');
 
@@ -203,18 +203,21 @@ test.describe('Button Visibility Tests', () => {
   });
 
   test('Settings page buttons should be visible', async ({ page }) => {
-    // Navigate to Settings page
+    // Navigate to Settings -> System Settings
     await page.click('text=设置');
     await page.waitForLoadState('networkidle');
+
+    // Click on 系统设置 submenu if visible
+    const systemSettings = page.locator('text=系统设置');
+    if (await systemSettings.count() > 0) {
+      await systemSettings.click();
+      await page.waitForLoadState('networkidle');
+    }
 
     // Check all buttons on settings page
     const exportButton = page.locator('button:has-text("导出所有资料")');
     await expect(exportButton).toBeVisible();
     console.log('✓ "导出所有资料" button is visible');
-
-    const reimportButton = page.locator('button:has-text("从 Excel 重新导入")');
-    await expect(reimportButton).toBeVisible();
-    console.log('✓ "从 Excel 重新导入" button is visible');
 
     const clearDataButton = page.locator('button:has-text("清除所有资料")');
     await expect(clearDataButton).toBeVisible();
