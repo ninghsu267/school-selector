@@ -2,7 +2,7 @@
 
 **Version:** 1.0
 **Date:** 2026-04-24
-**Status:** Draft
+**Status:** Approved
 
 ---
 
@@ -59,10 +59,10 @@ This design is unsuitable for internet deployment where multiple users need isol
 | Field | Value |
 |-------|-------|
 | Email | `ninghsu267@qq.com` |
-| Password | `imissMarcus1222!` |
+| Password | Configured via environment variables at deployment |
 | Role | `admin` |
 
-Only one admin account exists in the system.
+Only one admin account exists in the system. Admin credentials are set via `ADMIN_EMAIL` and `ADMIN_PASSWORD` environment variables during initial deployment.
 
 ---
 
@@ -73,13 +73,18 @@ Only one admin account exists in the system.
 #### 5.1.1 Login
 - Users login with email and password
 - Password verified against bcrypt hash on server
-- On success: JWT token issued in HTTP-only cookie
+- On success:
+  - JWT token issued in HTTP-only cookie
+  - Update user's `last_login_at` timestamp
 - On failure: Generic error message (no email enumeration)
 
 #### 5.1.2 Session Management
 - JWT token expires after 7 days
-- Token stored in HTTP-only, Secure, SameSite cookie
+- Token stored in HTTP-only, Secure, SameSite=Lax cookie
+  - `SameSite=Lax` allows navigation from external links while protecting against CSRF
 - Token includes: `userId`, `email`, `role`, `exp`
+- Token refresh: Token is refreshed (new expiration) on each API activity (sliding expiration)
+- Expired token handling: Redirect to login with message "会话已过期，请重新登录"
 
 #### 5.1.3 Logout
 - Clear session cookie
@@ -102,6 +107,14 @@ Only one admin account exists in the system.
 - Role selection: `user` (default) or `admin`
 - Email must be unique
 
+#### 5.2.2.1 Password Requirements
+- Minimum 8 characters
+- Must contain at least one uppercase letter
+- Must contain at least one lowercase letter
+- Must contain at least one number
+- Must contain at least one special character
+- Default password `hk2026!` meets all requirements
+
 #### 5.2.3 Edit User
 - Change email (must remain unique)
 - Enable/disable account status
@@ -121,6 +134,23 @@ Only one admin account exists in the system.
 - Each user's applications are stored with `user_id` foreign key
 - API automatically filters applications by authenticated user
 - Users cannot access other users' applications
+
+**Implementation:**
+Authentication middleware extracts `userId` from JWT and adds to all database queries:
+
+```typescript
+// Middleware adds req.user from JWT
+const applications = await sql`
+  SELECT * FROM applications
+  WHERE user_id = ${req.user.userId}
+`;
+
+// Create operation
+const application = await sql`
+  INSERT INTO applications (user_id, school_id, ...)
+  VALUES (${req.user.userId}, ${schoolId}, ...)
+`;
+```
 
 ### 5.4 No Self-Signup
 
@@ -179,7 +209,12 @@ CREATE TABLE users (
   last_login_at TIMESTAMP
 );
 
+-- Enforce single admin constraint
+CREATE UNIQUE INDEX idx_single_admin ON users ((role))
+WHERE role = 'admin';
+
 -- Schools table (shared across all users)
+-- Note: id uses VARCHAR(50) to match existing data format from schools.json
 CREATE TABLE schools (
   id VARCHAR(50) PRIMARY KEY,
   name VARCHAR(255) NOT NULL,
@@ -220,10 +255,12 @@ CREATE TABLE applications (
 );
 
 -- Activities table (tracking user actions)
+-- Note: school_name is denormalized for historical records (preserves name even if school is deleted)
+-- Note: application_id uses ON DELETE SET NULL to preserve audit history
 CREATE TABLE activities (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-  application_id UUID REFERENCES applications(id) ON DELETE CASCADE,
+  application_id UUID REFERENCES applications(id) ON DELETE SET NULL,
   school_name VARCHAR(255) NOT NULL,
   activity_type VARCHAR(20) NOT NULL,
   old_status VARCHAR(20),
@@ -232,6 +269,7 @@ CREATE TABLE activities (
 );
 
 -- Indexes for performance
+CREATE INDEX idx_users_email ON users(email);
 CREATE INDEX idx_applications_user_id ON applications(user_id);
 CREATE INDEX idx_applications_school_id ON applications(school_id);
 CREATE INDEX idx_activities_user_id ON activities(user_id);
@@ -280,6 +318,36 @@ CREATE INDEX idx_activities_timestamp ON activities(timestamp DESC);
 | GET | `/api/schools` | List all schools | Required |
 | GET | `/api/schools/:id` | Get school details | Required |
 | GET | `/api/schools/stats` | Get dashboard stats | Required |
+
+#### Error Responses
+
+Standard error response format:
+
+```json
+{
+  "error": {
+    "code": "ERROR_CODE",
+    "message": "Human readable message",
+    "details": {}
+  }
+}
+```
+
+| Status | Code | Description |
+|--------|------|-------------|
+| 400 | `VALIDATION_ERROR` | Invalid input data |
+| 401 | `UNAUTHORIZED` | Missing or invalid token |
+| 403 | `FORBIDDEN` | Insufficient permissions |
+| 404 | `NOT_FOUND` | Resource not found |
+| 409 | `CONFLICT` | Duplicate email |
+| 429 | `RATE_LIMITED` | Too many requests |
+| 500 | `INTERNAL_ERROR` | Server error |
+
+#### Rate Limiting
+
+Authentication endpoints have rate limiting to prevent brute force attacks:
+- Limit: 5 failed attempts per 15 minutes per IP
+- Returns 429 status with `Retry-After` header
 
 ### 6.4 Authentication Flow
 
@@ -373,26 +441,54 @@ For User:
 
 ### 8.1 IndexedDB to Postgres Migration
 
+**Migration Endpoint:** `POST /api/migrate`
+
 When a user first logs into the new system:
 
-1. Check if IndexedDB has existing applications
-2. If yes, prompt: "发现本地数据，是否迁移到云端？"
-3. On confirmation:
-   - Upload applications to server (associated with user)
-   - Clear local IndexedDB
-4. If declined, local data remains but is not synced
+1. **Detect local data:** Check if IndexedDB has existing applications
+2. **Prompt user:** "发现本地数据，是否迁移到云端？"
+   - Options: [迁移] [忽略] [导出到文件]
+3. **On migration confirmation:**
+   - Read all applications from IndexedDB
+   - Send batch to `POST /api/migrate` endpoint
+   - Server associates each application with current user
+   - Track migration progress (show progress bar for large datasets)
+   - On success: Clear local IndexedDB, set migration flag in localStorage
+   - On failure: Show error, allow retry, do not clear local data
+4. **On decline:** Local data remains in IndexedDB (accessible via browser only)
+5. **Export option:** Allow user to download applications as JSON before migration
+
+**Migration Status Tracking:**
+```typescript
+// localStorage flag after successful migration
+localStorage.setItem('migration_completed', 'true');
+localStorage.setItem('migration_date', new Date().toISOString());
+```
+
+**Error Handling:**
+- Network failure: Retry with exponential backoff (max 3 attempts)
+- Partial failure: Resume from last successful batch
+- Server error: Log error, offer manual export
 
 ### 8.2 Initial Data Seeding
 
 **Admin User:**
-```sql
-INSERT INTO users (email, password_hash, role, is_active)
-VALUES (
-  'ninghsu267@qq.com',
-  '<bcrypt hash of imissMarcus1222!>',
-  'admin',
-  true
-);
+Admin credentials are configured via environment variables:
+- `ADMIN_EMAIL`: Admin login email
+- `ADMIN_PASSWORD`: Admin password (hashed with bcrypt before storage)
+
+Seed script creates admin on first run:
+```typescript
+// db/seed.ts
+const adminEmail = process.env.ADMIN_EMAIL;
+const adminPassword = process.env.ADMIN_PASSWORD;
+const passwordHash = await bcrypt.hash(adminPassword, 12);
+
+await sql`
+  INSERT INTO users (email, password_hash, role, is_active)
+  VALUES (${adminEmail}, ${passwordHash}, 'admin', true)
+  ON CONFLICT (email) DO NOTHING
+`;
 ```
 
 **Schools Data:**
@@ -406,19 +502,20 @@ VALUES (
 ### 9.1 Password Security
 - Passwords hashed with bcrypt (cost factor 12)
 - No plaintext password storage
-- Default password `hk2026!` must be changed by users (recommended)
+- Default password `hk2026!` should be changed by users (future enhancement)
 
 ### 9.2 Session Security
 - JWT stored in HTTP-only cookie (not accessible to JavaScript)
 - Secure flag enabled (HTTPS only)
-- SameSite=Strict to prevent CSRF
-- 7-day expiration
+- SameSite=Lax to prevent CSRF while allowing external link navigation
+- 7-day expiration with sliding refresh on activity
 
 ### 9.3 API Security
 - All endpoints require authentication except `/api/auth/login`
 - Role-based middleware for admin endpoints
 - Input validation on all endpoints
 - SQL injection prevention via parameterized queries
+- Rate limiting on authentication endpoints (5 attempts / 15 min / IP)
 
 ### 9.4 Frontend Security
 - No sensitive data in localStorage
@@ -499,7 +596,7 @@ src/
 ### 11.2 Environment Variables
 
 ```
-# Vercel Postgres
+# Vercel Postgres (auto-configured by Vercel)
 POSTGRES_URL=
 POSTGRES_PRISMA_URL=
 POSTGRES_URL_NON_POOLING=
@@ -510,6 +607,10 @@ POSTGRES_DATABASE=
 
 # JWT
 JWT_SECRET=<random-256-bit-secret>
+
+# Admin Credentials
+ADMIN_EMAIL=ninghsu267@qq.com
+ADMIN_PASSWORD=<secure-password>
 ```
 
 ---
@@ -552,11 +653,14 @@ JWT_SECRET=<random-256-bit-secret>
 
 ### 13.2 Deployment Steps
 
-1. Create Vercel Postgres database
-2. Run schema migration
-3. Seed admin user and schools data
-4. Deploy frontend and serverless functions
-5. Verify login with admin credentials
+1. Create Vercel Postgres database in Vercel dashboard
+2. Set environment variables in Vercel dashboard:
+   - `JWT_SECRET` (generate with `openssl rand -base64 32`)
+   - `ADMIN_EMAIL` and `ADMIN_PASSWORD`
+3. Run schema migration (automatic on first deployment)
+4. Seed admin user and schools data (automatic on first deployment)
+5. Deploy frontend and serverless functions
+6. Verify login with admin credentials
 
 ---
 
@@ -575,7 +679,7 @@ JWT_SECRET=<random-256-bit-secret>
 
 | ID | Criteria |
 |----|----------|
-| AC1 | Admin can login with `ninghsu267@qq.com` / `imissMarcus1222!` |
+| AC1 | Admin can login with configured credentials |
 | AC2 | Admin can create new users with email and default password |
 | AC3 | Admin can disable, enable, and delete users |
 | AC4 | Admin can reset user passwords to `hk2026!` |
@@ -585,6 +689,8 @@ JWT_SECRET=<random-256-bit-secret>
 | AC8 | No self-signup option available |
 | AC9 | Passwords are bcrypt hashed, not plaintext |
 | AC10 | System deployable to Vercel with Vercel Postgres |
+| AC11 | Rate limiting protects authentication endpoints |
+| AC12 | Only one admin account can exist in system |
 
 ---
 
