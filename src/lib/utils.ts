@@ -39,7 +39,7 @@ export function formatDateTime(timestamp: number): string {
 export function getStatusColor(status: ApplicationStatus): string {
   const colors: Record<ApplicationStatus, string> = {
     '待提交': 'bg-gray-100 text-gray-800 border-gray-200',
-    '已提交': 'bg-blue-100 text-blue-800 border-blue-200',
+    '已提交': 'bg-teal-100 text-teal-800 border-teal-200',
     '待考试': 'bg-yellow-100 text-yellow-800 border-yellow-200',
     '已考试': 'bg-orange-100 text-orange-800 border-orange-200',
     '面试中': 'bg-purple-100 text-purple-800 border-purple-200',
@@ -97,12 +97,15 @@ export const APPLICATION_STATUSES: ApplicationStatus[] = [
 ];
 
 export const BANDS = [
-  'Band 1',
-  'Band 2',
-  'Band 3',
-  'Band 4',
-  'Band 5',
-  'Band 6',
+  '1A',
+  '1B',
+  '1C',
+  '2A',
+  '2B',
+  '2C',
+  '3A',
+  '3B',
+  '3C',
 ];
 
 export const SCHOOL_TYPES = [

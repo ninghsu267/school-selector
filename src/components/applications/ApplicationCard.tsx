@@ -21,13 +21,13 @@ export default function ApplicationCard({ application, onEdit, onDelete }: Appli
         <div className="flex gap-2">
           <button
             onClick={onEdit}
-            className="p-2 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded"
+            className="p-2 text-teal-600 rounded"
           >
             <Pencil className="w-4 h-4" />
           </button>
           <button
             onClick={onDelete}
-            className="p-2 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded"
+            className="p-2 text-red-600 rounded"
           >
             <Trash2 className="w-4 h-4" />
           </button>

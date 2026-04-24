@@ -27,5 +27,15 @@ export default defineConfig({
       testMatch: /transfer-scraper\.spec\.ts/,
       use: { ...devices['Desktop Chrome'] },
     },
+    {
+      name: 'app',
+      testMatch: /app\.spec\.ts/,
+      use: { ...devices['Desktop Chrome'] },
+    },
+    {
+      name: 'button-visibility',
+      testMatch: /button-visibility\.spec\.ts/,
+      use: { ...devices['Desktop Chrome'] },
+    },
   ],
 });

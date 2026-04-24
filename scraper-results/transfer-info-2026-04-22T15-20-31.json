@@ -1,0 +1,36 @@
+{
+  "timestamp": "2026-04-22T15:20:31.035Z",
+  "totalProcessed": 2,
+  "updated": [],
+  "noChange": [
+    "香港真光書院"
+  ],
+  "failed": [],
+  "results": [
+    {
+      "schoolId": "金文泰中學",
+      "schoolName": "金文泰中學",
+      "website": "http://www.clementi.edu.hk",
+      "scrapedAt": "2026-04-22T15:20:16.020Z",
+      "status": "no_info",
+      "data": {
+        "openStatus": "",
+        "transferTime": "",
+        "admissionUrl": "http://www.clementi.edu.hk/content.php?wid=239"
+      }
+    },
+    {
+      "schoolId": "香港真光書院",
+      "schoolName": "香港真光書院",
+      "website": "http://www.hktlc.edu.hk",
+      "scrapedAt": "2026-04-22T15:20:20.991Z",
+      "status": "success",
+      "data": {
+        "openStatus": "已開放",
+        "transferTime": "2026年9月, 2026年3月, 2026年3月",
+        "admissionUrl": "https://www.hktlc.edu.hk/docsforms-zh/admission-zh/",
+        "details": "校園生活價值觀教育 社會服務 體藝發展 生涯規劃 課外活動 文件學校文件 刊物 入學資訊 獎助學金申請 招聘及招標 EN eClass 關於真光創校緣起 使命及願景 校長感言 校歌 本校概況 媒體傳媒報導 校園記者 校園設施 真光家庭 聯絡我們 最新消息最新消息和活動 學生成就 校慶 組織辦學團體 教職員 學生組織 家長教師會 校友會 學與教本校課程 學科中國語文 普通話 英國語文 跨學科英語課程 (LAC) 數學 公民與社會發展 公民、經濟與社會 物理 化學 生物 綜合科學 STEAM 資訊及通訊科技 中史 歷史 地理 經濟 企業、會計與財務概論 健康管理與社會關懷 聖經 家政 音樂 視覺藝術 體育 資優教育 STEAM 教育 閱讀推廣 非華語學生支援措施 校園生活價值觀教育 社會服務 體藝發展 生涯規劃 課外活動 文件學校文件 刊物 入學資訊 獎助學金申請 招聘及招標 .elementor-16502 .elementor-element.elementor-element-450bd9c6:not(.elementor-m"
+      }
+    }
+  ]
+}

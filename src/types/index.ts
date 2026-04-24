@@ -14,6 +14,11 @@ export interface School {
   phone: string;
   email: string;
   website: string;
+  openStatus: string;      // 开放情况
+  transferTime: string;    // 插班时间
+  description: string;     // 学校简介
+  languagePolicy: string;  // 语言政策
+  philosophy: string;      // 办学理念
 }
 
 // Application Status Enum (Simplified Chinese)
@@ -41,6 +46,19 @@ export interface Application {
   notes: string;
   createdAt: number;
   updatedAt: number;
+}
+
+// Activity types for News section
+export type ActivityType = 'picked' | 'status_updated';
+
+export interface ApplicationActivity {
+  id: string;
+  applicationId: string;
+  schoolName: string;
+  activityType: ActivityType;
+  oldStatus?: ApplicationStatus;
+  newStatus?: ApplicationStatus;
+  timestamp: number;
 }
 
 // Dashboard Stats

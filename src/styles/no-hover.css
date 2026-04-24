@@ -1,0 +1,52 @@
+/* Remove hover effects from all buttons */
+
+/* Ant Design Buttons */
+.ant-btn:hover,
+.ant-btn:focus,
+.ant-btn:active {
+  opacity: 1 !important;
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+.ant-btn-primary:hover,
+.ant-btn-primary:focus,
+.ant-btn-primary:active {
+  background-color: #14b8a6 !important;
+  border-color: #14b8a6 !important;
+  opacity: 1 !important;
+}
+
+.ant-btn-default:hover,
+.ant-btn-default:focus,
+.ant-btn-default:active {
+  background-color: #ffffff !important;
+  border-color: #d9d9d9 !important;
+  color: rgba(0, 0, 0, 0.88) !important;
+  opacity: 1 !important;
+}
+
+.ant-btn-text:hover,
+.ant-btn-text:focus,
+.ant-btn-text:active {
+  background-color: transparent !important;
+  opacity: 1 !important;
+}
+
+.ant-btn-link:hover,
+.ant-btn-link:focus,
+.ant-btn-link:active {
+  color: #14b8a6 !important;
+  opacity: 1 !important;
+}
+
+/* Ensure buttons are always visible */
+.ant-btn {
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+/* Remove any transition effects on buttons */
+.ant-btn {
+  transition: none !important;
+}

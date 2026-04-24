@@ -1,6 +1,7 @@
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
-import type { School, Application, ApplicationStatus, DashboardStats } from '../types';
-import schoolsData from '../../public/data/schools.json';
+import type { School, Application, ApplicationStatus, DashboardStats, ApplicationActivity } from '../types';
+import schoolsData from '../data/schools.json';
+import applicationsData from '../data/applications.json';
 
 interface SchoolTrackerDB extends DBSchema {
   schools: {
@@ -21,17 +22,24 @@ interface SchoolTrackerDB extends DBSchema {
       'by-updated': number;
     };
   };
+  activities: {
+    key: string;
+    value: ApplicationActivity;
+    indexes: {
+      'by-timestamp': number;
+    };
+  };
 }
 
 const DB_NAME = 'SchoolTrackerDB';
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 
 let dbPromise: Promise<IDBPDatabase<SchoolTrackerDB>> | null = null;
 
 export function getDB(): Promise<IDBPDatabase<SchoolTrackerDB>> {
   if (!dbPromise) {
     dbPromise = openDB<SchoolTrackerDB>(DB_NAME, DB_VERSION, {
-      upgrade(db) {
+      upgrade(db, oldVersion) {
         // Schools store
         if (!db.objectStoreNames.contains('schools')) {
           const schoolStore = db.createObjectStore('schools', { keyPath: 'id' });
@@ -46,6 +54,12 @@ export function getDB(): Promise<IDBPDatabase<SchoolTrackerDB>> {
           appStore.createIndex('by-school', 'schoolId');
           appStore.createIndex('by-status', 'status');
           appStore.createIndex('by-updated', 'updatedAt');
+        }
+
+        // Activities store (v2+)
+        if (oldVersion < 2 && !db.objectStoreNames.contains('activities')) {
+          const activityStore = db.createObjectStore('activities', { keyPath: 'id' });
+          activityStore.createIndex('by-timestamp', 'timestamp');
         }
       },
     });
@@ -84,19 +98,20 @@ export async function searchSchools(query: string): Promise<School[]> {
   const lowerQuery = query.toLowerCase();
   return allSchools.filter(
     school =>
-      school.name.toLowerCase().includes(lowerQuery) ||
-      school.district.toLowerCase().includes(lowerQuery) ||
-      school.band.toLowerCase().includes(lowerQuery)
+      (school.name && school.name.toLowerCase().includes(lowerQuery)) ||
+      (school.district && school.district.toLowerCase().includes(lowerQuery)) ||
+      (school.band && school.band.toLowerCase().includes(lowerQuery))
   );
 }
 
 export async function filterSchools(filters: {
   search: string;
-  band: string;
+  band: string[];
   type: string;
   language: string;
   district: string;
   gender: string;
+  openStatus: string;
 }): Promise<School[]> {
   const db = await getDB();
   let schools = await db.getAll('schools');
@@ -105,34 +120,39 @@ export async function filterSchools(filters: {
   if (filters.search) {
     const searchLower = filters.search.toLowerCase();
     schools = schools.filter(s =>
-      s.name.toLowerCase().includes(searchLower) ||
-      s.district.toLowerCase().includes(searchLower)
+      (s.name && s.name.toLowerCase().includes(searchLower)) ||
+      (s.district && s.district.toLowerCase().includes(searchLower))
     );
   }
 
-  // Filter by band
-  if (filters.band) {
-    schools = schools.filter(s => s.band === filters.band);
+  // Filter by band (multi-select)
+  if (filters.band && filters.band.length > 0) {
+    schools = schools.filter(s => s.band && filters.band.includes(s.band));
   }
 
   // Filter by type
   if (filters.type) {
-    schools = schools.filter(s => s.type === filters.type);
+    schools = schools.filter(s => s.type && s.type === filters.type);
   }
 
   // Filter by language/instruction mode
   if (filters.language) {
-    schools = schools.filter(s => s.instructionMode === filters.language || s.language === filters.language);
+    schools = schools.filter(s => (s.instructionMode && s.instructionMode === filters.language) || (s.language && s.language === filters.language));
   }
 
   // Filter by district
   if (filters.district) {
-    schools = schools.filter(s => s.district === filters.district);
+    schools = schools.filter(s => s.district && s.district === filters.district);
   }
 
   // Filter by gender
   if (filters.gender) {
-    schools = schools.filter(s => s.gender === filters.gender);
+    schools = schools.filter(s => s.gender && s.gender === filters.gender);
+  }
+
+  // Filter by open status
+  if (filters.openStatus) {
+    schools = schools.filter(s => s.openStatus && s.openStatus === filters.openStatus);
   }
 
   return schools;
@@ -158,16 +178,59 @@ export async function getApplicationBySchoolId(schoolId: string): Promise<Applic
 export async function addApplication(application: Application): Promise<void> {
   const db = await getDB();
   await db.put('applications', application);
+
+  // Track activity: school was picked for application
+  const activity: ApplicationActivity = {
+    id: `activity-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+    applicationId: application.id,
+    schoolName: application.schoolName,
+    activityType: 'picked',
+    newStatus: application.status,
+    timestamp: Date.now(),
+  };
+  await db.put('activities', activity);
 }
 
 export async function updateApplication(application: Application): Promise<void> {
   const db = await getDB();
+
+  // Get old application to check for status change
+  const oldApp = await db.get('applications', application.id);
+  const oldStatus = oldApp?.status;
+
   await db.put('applications', application);
+
+  // Track activity if status changed
+  if (oldStatus && oldStatus !== application.status) {
+    const activity: ApplicationActivity = {
+      id: `activity-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+      applicationId: application.id,
+      schoolName: application.schoolName,
+      activityType: 'status_updated',
+      oldStatus: oldStatus,
+      newStatus: application.status,
+      timestamp: Date.now(),
+    };
+    await db.put('activities', activity);
+  }
 }
 
 export async function deleteApplication(id: string): Promise<void> {
   const db = await getDB();
   await db.delete('applications', id);
+}
+
+// Activity tracking
+export async function addActivity(activity: ApplicationActivity): Promise<void> {
+  const db = await getDB();
+  await db.put('activities', activity);
+}
+
+export async function getAllActivities(): Promise<ApplicationActivity[]> {
+  const db = await getDB();
+  const activities = await db.getAll('activities');
+  // Sort by timestamp descending (newest first)
+  return activities.sort((a, b) => b.timestamp - a.timestamp);
 }
 
 export async function getApplicationsByStatus(status: ApplicationStatus): Promise<Application[]> {
@@ -253,4 +316,39 @@ export async function seedSchoolsIfNeeded(): Promise<void> {
     ]);
     console.log(`Seeded ${schools.length} schools`);
   }
+}
+
+// Force re-seed schools (update all)
+export async function reSeedSchools(): Promise<void> {
+  const db = await getDB();
+  const schools = schoolsData as School[];
+
+  // Clear and re-insert all schools
+  await db.clear('schools');
+
+  const tx = db.transaction('schools', 'readwrite');
+  await Promise.all([
+    ...schools.map(school => tx.store.put(school)),
+    tx.done,
+  ]);
+  console.log(`Re-seeded ${schools.length} schools`);
+}
+
+// Import applications from JSON data
+export async function importApplicationsFromExcel(): Promise<number> {
+  const db = await getDB();
+  const apps = applicationsData as Application[];
+
+  // Clear existing applications
+  await db.clear('applications');
+
+  // Import new applications
+  const tx = db.transaction('applications', 'readwrite');
+  await Promise.all([
+    ...apps.map(app => tx.store.put(app)),
+    tx.done,
+  ]);
+
+  console.log(`Imported ${apps.length} applications`);
+  return apps.length;
 }

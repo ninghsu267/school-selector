@@ -1,13 +1,14 @@
-import { useState } from 'react';
-import { clearAllData, getAllSchools, getAllApplications } from '../lib/db';
-import { Trash2, Download, Database } from 'lucide-react';
+import { clearAllData, getAllSchools, getAllApplications, importApplicationsFromExcel } from '../lib/db';
+import { Button, Space, message, Card, Typography, Alert } from 'antd';
+import { DownloadOutlined, DeleteOutlined, SyncOutlined } from '@ant-design/icons';
+
+const { Title, Text } = Typography;
 
 export default function Settings() {
-  const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const [messageApi, contextHolder] = message.useMessage();
 
   const showMessage = (type: 'success' | 'error', text: string) => {
-    setMessage({ type, text });
-    setTimeout(() => setMessage(null), 5000);
+    messageApi.open({ type, content: text });
   };
 
   const handleExport = async () => {
@@ -59,79 +60,82 @@ export default function Settings() {
     }
   };
 
+  const handleReimportFromExcel = async () => {
+    const confirmed = confirm(
+      '确定要从 Excel 重新导入申请资料吗？\n\n此操作将覆盖当前的申请记录。'
+    );
+
+    if (confirmed) {
+      try {
+        await importApplicationsFromExcel();
+        showMessage('success', '申请资料已从 Excel 重新导入！请刷新页面查看更新。');
+      } catch {
+        showMessage('error', '导入失败，请稍后再试。');
+      }
+    }
+  };
+
   return (
-    <div className="space-y-6 max-w-2xl">
-      <h1 className="text-2xl font-bold">设置 Settings</h1>
+    <div style={{ maxWidth: 800 }}>
+      {contextHolder}
+      <Title level={2}>设置 Settings</Title>
 
-      {message && (
-        <div
-          className={`p-4 rounded-lg ${
-            message.type === 'success'
-              ? 'bg-green-50 text-green-700 border border-green-200'
-              : 'bg-red-50 text-red-700 border border-red-200'
-          }`}
-        >
-          {message.text}
-        </div>
-      )}
+      <Card title="资料管理 Data Management" style={{ marginBottom: 16 }}>
+        <Text type="secondary" style={{ display: 'block', marginBottom: 16 }}>
+          导出资料以备份，或清除所有资料重新开始。
+        </Text>
 
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 space-y-6">
-        <div>
-          <h2 className="text-lg font-semibold mb-2">资料管理 Data Management</h2>
-          <p className="text-sm text-gray-500 mb-4">
-            导出资料以备份，或清除所有资料重新开始。
-          </p>
+        <Space>
+          <Button
+            icon={<DownloadOutlined />}
+            onClick={handleExport}
+          >
+            导出所有资料
+          </Button>
 
-          <div className="flex gap-3">
-            <button
-              onClick={handleExport}
-              className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
-            >
-              <Download className="w-4 h-4" />
-              导出所有资料
-            </button>
+          <Button
+            icon={<SyncOutlined />}
+            onClick={handleReimportFromExcel}
+          >
+            从 Excel 重新导入
+          </Button>
 
-            <button
-              onClick={handleClearData}
-              className="flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors"
-            >
-              <Trash2 className="w-4 h-4" />
-              清除所有资料
-            </button>
-          </div>
-        </div>
+          <Button
+            danger
+            icon={<DeleteOutlined />}
+            onClick={handleClearData}
+          >
+            清除所有资料
+          </Button>
+        </Space>
+      </Card>
 
-        <div className="pt-6 border-t">
-          <h2 className="text-lg font-semibold mb-2">资料储存 Storage</h2>
-          <div className="flex items-start gap-3 text-sm text-gray-600">
-            <Database className="w-5 h-5 text-gray-400 mt-0.5" />
-            <div>
-              <p>所有资料储存于浏览器的 IndexedDB 中。</p>
-              <p className="mt-1">资料仅存在于本机，不会上传至云端。</p>
-              <p className="mt-1">清除浏览器资料将会删除所有记录。</p>
-            </div>
-          </div>
-        </div>
+      <Card title="资料储存 Storage" style={{ marginBottom: 16 }}>
+        <Text type="secondary">
+          所有资料储存于浏览器的 IndexedDB 中。资料仅存在于本机，不会上传至云端。清除浏览器资料将会删除所有记录。
+        </Text>
+      </Card>
 
-        <div className="pt-6 border-t">
-          <h2 className="text-lg font-semibold mb-2">关于 About</h2>
-          <div className="text-sm text-gray-600 space-y-1">
-            <p><strong>升学追踪 School Application Tracker</strong></p>
-            <p>版本 Version: 1.0.0</p>
-            <p className="mt-2">个人学校申请追踪系统</p>
-            <p>Personal school application tracking system</p>
-          </div>
-        </div>
-      </div>
+      <Card title="关于 About" style={{ marginBottom: 16 }}>
+        <Space direction="vertical">
+          <Text strong>HK中学转学易</Text>
+          <Text>版本 Version: 1.0.0</Text>
+          <Text type="secondary">可怜天下父母心</Text>
+        </Space>
+      </Card>
 
-      <div className="bg-amber-50 border border-amber-200 rounded-lg p-4">
-        <h3 className="font-medium text-amber-800 mb-1">💡 使用提示 Tips</h3>
-        <ul className="text-sm text-amber-700 space-y-1">
-          <li>• 建议定期导出资料以备份</li>
-          <li>• 学校资料来源：教育局及各学校官方网站</li>
-          <li>• 申请状态更新后会自动排序至最上方</li>
-        </ul>
-      </div>
+      <Alert
+        type="info"
+        showIcon
+        message="💡 使用提示 Tips"
+        description={
+          <ul style={{ margin: 0, paddingLeft: 20 }}>
+            <li>建议定期导出资料以备份</li>
+            <li>学校资料来源：教育局及各学校官方网站</li>
+            <li>申请状态更新后会自动排序至最上方</li>
+          </ul>
+        }
+      />
     </div>
   );
 }

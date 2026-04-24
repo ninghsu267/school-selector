@@ -23,10 +23,10 @@ export default function StatusTabs({ activeStatus, onChange, counts }: StatusTab
             key={tab}
             onClick={() => onChange(status)}
             className={cn(
-              'px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors',
+              'px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap',
               activeStatus === status
-                ? 'bg-blue-600 text-white'
-                : 'bg-white border border-gray-300 text-gray-700 hover:bg-gray-50'
+                ? 'bg-teal-600 text-white'
+                : 'bg-white border border-gray-300 text-gray-700'
             )}
           >
             {tab === 'All' ? '全部' : tab} ({count})

@@ -1,0 +1,72 @@
+[
+  {
+    "id": "app-001",
+    "schoolId": "培僑中學",
+    "schoolName": "培僑中學",
+    "status": "待提交",
+    "submitDate": null,
+    "examDate": null,
+    "interviewDate": null,
+    "applicationMethod": "线上申请",
+    "openGrades": "中二至中五",
+    "notes": "2026-2027年度新生报名（2026年9月入学）\n截止：4月20日至5月27日\n网址：https://admission.pkms.edu.hk/event/1209",
+    "createdAt": 1713744000000,
+    "updatedAt": 1713744000000
+  },
+  {
+    "id": "app-002",
+    "schoolId": "金文泰中學",
+    "schoolName": "金文泰中學",
+    "status": "已提交",
+    "submitDate": "2026-04-15",
+    "examDate": null,
+    "interviewDate": null,
+    "applicationMethod": "线上申请",
+    "openGrades": "中一至中六",
+    "notes": "截止日期：3月31日\n申请网址：https://www.clementi.edu.hk/tc/content.php?wid=239",
+    "createdAt": 1712198400000,
+    "updatedAt": 1713744000000
+  },
+  {
+    "id": "app-003",
+    "schoolId": "香港真光書院",
+    "schoolName": "香港真光書院",
+    "status": "待考试",
+    "submitDate": "2026-03-07",
+    "examDate": "2026-04-25",
+    "interviewDate": null,
+    "applicationMethod": "线上申请",
+    "openGrades": "中一至中六",
+    "notes": "插班时间：2026年9月, 2026年3月\n申请网址：https://www.hktlc.edu.hk/docsforms-zh/admission-zh/",
+    "createdAt": 1711507200000,
+    "updatedAt": 1713744000000
+  },
+  {
+    "id": "app-004",
+    "schoolId": "寧波公學",
+    "schoolName": "寧波公學",
+    "status": "已考试",
+    "submitDate": "2026-03-15",
+    "examDate": "2026-04-10",
+    "interviewDate": null,
+    "applicationMethod": "到校申请",
+    "openGrades": "中一至中六",
+    "notes": "插班生申请\n申请网址：https://www.npc.edu.hk/tc/插班生申請",
+    "createdAt": 1711286400000,
+    "updatedAt": 1713744000000
+  },
+  {
+    "id": "app-005",
+    "schoolId": "基督教聖約教會堅樂中學",
+    "schoolName": "基督教聖約教會堅樂中學",
+    "status": "面试中",
+    "submitDate": "2026-03-20",
+    "examDate": "2026-04-05",
+    "interviewDate": "2026-04-20",
+    "applicationMethod": "线上申请",
+    "openGrades": "中一至中六",
+    "notes": "插班申请\n申请网址：https://www.holmglad.edu.hk/CustomPage/paragraphGroup.aspx?webPageId=58&pageId=130&nnnid=61",
+    "createdAt": 1711387200000,
+    "updatedAt": 1713744000000
+  }
+]

@@ -1,5 +1,6 @@
 import type { DashboardStats } from '../../types';
-import { GraduationCap, Clock, Calendar, CheckCircle } from 'lucide-react';
+import { Card, Row, Col, Statistic } from 'antd';
+import { UserOutlined, ClockCircleOutlined, CalendarOutlined, CheckCircleOutlined } from '@ant-design/icons';
 
 interface StatsCardsProps {
   stats: DashboardStats;
@@ -12,60 +13,52 @@ export default function StatsCards({ stats, loading }: StatsCardsProps) {
       title: '追踪学校',
       titleEn: 'Total Tracked',
       value: stats.totalTracked,
-      icon: GraduationCap,
-      color: 'bg-blue-500',
+      icon: <UserOutlined style={{ fontSize: 24, color: '#14b8a6' }} />,
     },
     {
       title: '待提交',
       titleEn: 'Pending Submission',
       value: stats.pendingSubmission,
-      icon: Clock,
-      color: 'bg-yellow-500',
+      icon: <ClockCircleOutlined style={{ fontSize: 24, color: '#faad14' }} />,
     },
     {
       title: '近期活动',
       titleEn: 'Upcoming Events',
       value: stats.upcomingEvents,
-      icon: Calendar,
-      color: 'bg-orange-500',
+      icon: <CalendarOutlined style={{ fontSize: 24, color: '#fa8c16' }} />,
     },
     {
       title: '已完成',
       titleEn: 'Completed',
       value: stats.completed,
-      icon: CheckCircle,
-      color: 'bg-green-500',
+      icon: <CheckCircleOutlined style={{ fontSize: 24, color: '#52c41a' }} />,
     },
   ];
 
   if (loading) {
     return (
-      <div className="grid grid-cols-4 gap-4">
+      <Row gutter={[16, 16]}>
         {[1, 2, 3, 4].map((i) => (
-          <div key={i} className="h-24 bg-gray-100 rounded-lg animate-pulse" />
+          <Col key={i} span={6}>
+            <Card loading={true} />
+          </Col>
         ))}
-      </div>
+      </Row>
     );
   }
 
   return (
-    <div className="grid grid-cols-4 gap-4">
+    <Row gutter={[16, 16]}>
       {cards.map((card) => (
-        <div
-          key={card.title}
-          className="bg-white rounded-lg shadow-sm border border-gray-200 p-4"
-        >
-          <div className="flex items-center gap-3">
-            <div className={`${card.color} p-2 rounded-lg`}>
-              <card.icon className="w-5 h-5 text-white" />
+        <Col key={card.title} span={6}>
+          <Card>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+              {card.icon}
+              <Statistic title={card.title} value={card.value} />
             </div>
-            <div>
-              <p className="text-sm text-gray-500">{card.title}</p>
-              <p className="text-2xl font-bold">{card.value}</p>
-            </div>
-          </div>
-        </div>
+          </Card>
+        </Col>
       ))}
-    </div>
+    </Row>
   );
 }

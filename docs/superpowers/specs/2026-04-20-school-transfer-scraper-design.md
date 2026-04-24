@@ -7,7 +7,9 @@ Automated system to scrape Hong Kong school websites for transfer student (插�
 ## Problem Statement
 
 The school-selector application needs up-to-date information about:
+
 - **開放情況** (openStatus): Whether the school is accepting transfer applications
+
 - **插班時間** (transferTime): The application period/deadline
 
 Currently this data is manually maintained. This design automates the scraping process using Playwright.
@@ -37,6 +39,7 @@ school-selector/
 ### 1. Keywords Module (`tests/scrapers/utils/keywords.ts`)
 
 Chinese keywords (primary focus):
+
 ```typescript
 export const TRANSFER_KEYWORDS = {
   // Primary - most specific
@@ -189,18 +192,21 @@ async function main() {
 ### Rate Limiting
 
 - Sequential execution (one school at a time)
+
 - 2-3 second delay between requests
+
 - Respect robots.txt where available
+
 - 60 second timeout per school
 
 ### Error Handling
 
-| Error Type | Handling |
-|------------|----------|
-| Navigation timeout | Mark as failed, continue to next |
-| No website URL | Skip, log warning |
+| Error Type              | Handling                              |
+| ----------------------- | ------------------------------------- |
+| Navigation timeout      | Mark as failed, continue to next      |
+| No website URL          | Skip, log warning                     |
 | No admission info found | Mark as "no_info", keep existing data |
-| Network error | Retry once, then mark as failed |
+| Network error           | Retry once, then mark as failed       |
 
 ## Data Updates
 
@@ -345,28 +351,43 @@ npx playwright test --project=scraper
 ## Dependencies
 
 Already in project:
+
 - `@playwright/test`: ^1.59.1
+
 - `playwright`: ^1.59.1
 
 Additional needed:
+
 - None (using built-in fs/path for file operations)
 
 ## Files to Create
 
 1. `playwright.config.ts` - Configuration
+
 2. `tests/scrapers/utils/keywords.ts` - Keywords module
+
 3. `tests/scrapers/utils/types.ts` - TypeScript types
+
 4. `tests/scrapers/utils/extractors.ts` - Extraction logic
+
 5. `tests/scrapers/transfer-scraper.spec.ts` - Main scraper test
+
 6. `scripts/run-scraper.ts` - Orchestration script
+
 7. `scraper-results/.gitkeep` - Output directory
 
 ## Success Criteria
 
 - [ ] Scrapes 10 schools with 2A band
+
 - [ ] Extracts openStatus and transferTime accurately
+
 - [ ] Updates schools.json with new information
+
 - [ ] Generates news items for dashboard
+
 - [ ] Prints detailed execution log
+
 - [ ] Handles errors gracefully (timeouts, missing info)
+
 - [ ] Runs via `npm run scrape:transfer`

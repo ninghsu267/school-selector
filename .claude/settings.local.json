@@ -1,0 +1,24 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(//Users/cipher/.claude/plugins/**)",
+      "Read(//Users/cipher/.claude/skills/**)",
+      "Read(//Users/cipher/.claude/**)",
+      "Bash(node *)",
+      "Bash(mkdir -p __TRACKED_VAR__/lib)",
+      "Bash(cp /tmp/hud-wrapper-template.txt __TRACKED_VAR__/omc-hud.mjs)",
+      "Bash(cp /tmp/config-dir.mjs __TRACKED_VAR__/lib/config-dir.mjs)",
+      "Bash(chmod 755 __TRACKED_VAR__/omc-hud.mjs)",
+      "Bash(git stash *)",
+      "Bash(npm run *)",
+      "Bash(gh auth *)",
+      "Bash(jq -e '.env.CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS' ~/.claude/settings.json)",
+      "Bash(omc --version)",
+      "Bash(git *)",
+      "Bash(pkill *)",
+      "Bash(awk '{print $2}')",
+      "Bash(xargs kill *)",
+      "Bash(python3 *)"
+    ]
+  }
+}

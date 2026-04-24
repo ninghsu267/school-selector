@@ -1,111 +1,140 @@
-import { Search, X } from 'lucide-react';
+import { Input, Select, Space, Button, Tag } from 'antd';
+import { SearchOutlined, ClearOutlined } from '@ant-design/icons';
 import { BANDS, SCHOOL_TYPES, LANGUAGES, DISTRICTS, GENDERS } from '../../lib/utils';
 
 interface SchoolFiltersProps {
   filters: {
     search: string;
-    band: string;
+    band: string[];
     type: string;
     language: string;
     district: string;
     gender: string;
+    openStatus: string;
   };
   onChange: (filters: SchoolFiltersProps['filters']) => void;
+  openStatusStats?: { status: string; count: number }[];
 }
 
-export default function SchoolFilters({ filters, onChange }: SchoolFiltersProps) {
-  const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    onChange({ ...filters, search: e.target.value });
-  };
+const OPEN_STATUS_OPTIONS = [
+  { value: '已開放', label: '已開放' },
+  { value: '暂未開放', label: '暂未開放' },
+  { value: '已截止', label: '已截止' },
+  { value: '不设秋季插班', label: '不设秋季插班' },
+];
 
-  const handleSelectChange = (key: keyof typeof filters, value: string) => {
-    onChange({ ...filters, [key]: value });
+export default function SchoolFilters({ filters, onChange, openStatusStats = [] }: SchoolFiltersProps) {
+  const handleSelectChange = (key: keyof typeof filters, value: string | string[]) => {
+    if (key === 'band') {
+      onChange({ ...filters, [key]: value as string[] });
+    } else {
+      onChange({ ...filters, [key]: (value as string) || '' });
+    }
   };
 
   const clearFilters = () => {
     onChange({
       search: '',
-      band: '',
+      band: [],
       type: '',
       language: '',
       district: '',
       gender: '',
+      openStatus: '',
     });
   };
 
-  const hasFilters = filters.search || filters.band || filters.type || filters.language || filters.district || filters.gender;
+  const hasFilters = filters.search || filters.band.length > 0 || filters.type || filters.language || filters.district || filters.gender || filters.openStatus;
+
+  const selectStyle = { width: 180 };
+
+  // Build openStatus options with counts
+  const openStatusOptions = OPEN_STATUS_OPTIONS.map(opt => {
+    const stat = openStatusStats.find(s => s.status === opt.value);
+    return {
+      value: opt.value,
+      label: (
+        <span>
+          {opt.label}
+          {stat && <Tag color="default" style={{ marginLeft: 8 }}>{stat.count}</Tag>}
+        </span>
+      ),
+    };
+  });
 
   return (
-    <div className="space-y-4">
-      {/* Search */}
-      <div className="relative">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
-        <input
-          type="text"
-          placeholder="搜索学校名称或地区..."
-          value={filters.search}
-          onChange={handleSearchChange}
-          className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-        />
-      </div>
+    <Space direction="vertical" size="middle" style={{ width: '100%' }}>
+      <Input
+        placeholder="搜索学校名称或地区..."
+        prefix={<SearchOutlined />}
+        value={filters.search}
+        onChange={(e) => onChange({ ...filters, search: e.target.value })}
+        allowClear
+      />
 
-      {/* Filter dropdowns */}
-      <div className="flex flex-wrap gap-2">
-        <select
-          className="px-3 py-1.5 border border-gray-300 rounded-lg text-sm bg-white"
-          onChange={(e) => handleSelectChange('band', e.target.value)}
+      <Space wrap>
+        <Select
+          mode="multiple"
+          placeholder="所有 Band"
+          style={selectStyle}
+          allowClear
           value={filters.band}
-        >
-          <option value="">所有 Band</option>
-          {BANDS.map(b => <option key={b} value={b}>{b}</option>)}
-        </select>
+          onChange={(value) => handleSelectChange('band', value || [])}
+          options={BANDS.map(b => ({ value: b, label: b }))}
+          maxTagCount={2}
+        />
 
-        <select
-          className="px-3 py-1.5 border border-gray-300 rounded-lg text-sm bg-white"
-          onChange={(e) => handleSelectChange('type', e.target.value)}
-          value={filters.type}
-        >
-          <option value="">所有类型</option>
-          {SCHOOL_TYPES.map(t => <option key={t} value={t}>{t}</option>)}
-        </select>
+        <Select
+          placeholder="所有类型"
+          style={selectStyle}
+          allowClear
+          value={filters.type || undefined}
+          onChange={(value) => handleSelectChange('type', value || '')}
+          options={SCHOOL_TYPES.map(t => ({ value: t, label: t }))}
+        />
 
-        <select
-          className="px-3 py-1.5 border border-gray-300 rounded-lg text-sm bg-white"
-          onChange={(e) => handleSelectChange('language', e.target.value)}
-          value={filters.language}
-        >
-          <option value="">所有教学语言</option>
-          {LANGUAGES.map(l => <option key={l} value={l}>{l}</option>)}
-        </select>
+        <Select
+          placeholder="所有教学语言"
+          style={selectStyle}
+          allowClear
+          value={filters.language || undefined}
+          onChange={(value) => handleSelectChange('language', value || '')}
+          options={LANGUAGES.map(l => ({ value: l, label: l }))}
+        />
 
-        <select
-          className="px-3 py-1.5 border border-gray-300 rounded-lg text-sm bg-white"
-          onChange={(e) => handleSelectChange('district', e.target.value)}
-          value={filters.district}
-        >
-          <option value="">所有地区</option>
-          {DISTRICTS.map(d => <option key={d} value={d}>{d}</option>)}
-        </select>
+        <Select
+          placeholder="所有地区"
+          style={selectStyle}
+          allowClear
+          value={filters.district || undefined}
+          onChange={(value) => handleSelectChange('district', value || '')}
+          options={DISTRICTS.map(d => ({ value: d, label: d }))}
+        />
 
-        <select
-          className="px-3 py-1.5 border border-gray-300 rounded-lg text-sm bg-white"
-          onChange={(e) => handleSelectChange('gender', e.target.value)}
-          value={filters.gender}
-        >
-          <option value="">所有性别</option>
-          {GENDERS.map(g => <option key={g} value={g}>{g}</option>)}
-        </select>
+        <Select
+          placeholder="所有性别"
+          style={selectStyle}
+          allowClear
+          value={filters.gender || undefined}
+          onChange={(value) => handleSelectChange('gender', value || '')}
+          options={GENDERS.map(g => ({ value: g, label: g }))}
+        />
+
+        <Select
+          placeholder="开放情况"
+          style={{ width: 200 }}
+          allowClear
+          value={filters.openStatus || undefined}
+          onChange={(value) => handleSelectChange('openStatus', value || '')}
+          options={openStatusOptions}
+        />
 
         {hasFilters && (
-          <button
-            onClick={clearFilters}
-            className="flex items-center gap-1 px-3 py-1.5 text-sm text-gray-600 hover:text-gray-900"
-          >
-            <X className="w-4 h-4" />
+          <Button icon={<ClearOutlined />} onClick={clearFilters}>
             清除筛选
-          </button>
+          </Button>
         )}
-      </div>
-    </div>
+      </Space>
+    </Space>
   );
 }

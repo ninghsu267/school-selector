@@ -1,0 +1,215 @@
+{
+  "timestamp": "2026-04-21T14:51:45.504Z",
+  "totalProcessed": 15,
+  "updated": [
+    "香港真光書院",
+    "培僑中學",
+    "保良局馬錦明夫人章馥仙中學",
+    "梁式芝書院",
+    "寧波公學",
+    "基督教聖約教會堅樂中學",
+    "仁濟醫院羅陳楚思中學",
+    "何文田官立中學",
+    "香港神託會培敦中學"
+  ],
+  "noChange": [],
+  "failed": [],
+  "results": [
+    {
+      "schoolId": "金文泰中學",
+      "schoolName": "金文泰中學",
+      "website": "http://www.clementi.edu.hk",
+      "scrapedAt": "2026-04-21T14:50:09.000Z",
+      "status": "no_info",
+      "data": {
+        "openStatus": "",
+        "transferTime": "",
+        "admissionUrl": "http://www.clementi.edu.hk/content.php?wid=239"
+      }
+    },
+    {
+      "schoolId": "香港真光書院",
+      "schoolName": "香港真光書院",
+      "website": "http://www.hktlc.edu.hk",
+      "scrapedAt": "2026-04-21T14:50:14.148Z",
+      "status": "success",
+      "data": {
+        "openStatus": "已開放",
+        "transferTime": "2026年9月, 2026年3月, 2026年3月",
+        "admissionUrl": "https://www.hktlc.edu.hk/docsforms-zh/admission-zh/",
+        "details": "校園生活價值觀教育 社會服務 體藝發展 生涯規劃 課外活動 文件學校文件 刊物 入學資訊 獎助學金申請 招聘及招標 EN eClass 關於真光創校緣起 使命及願景 校長感言 校歌 本校概況 媒體傳媒報導 校園記者 校園設施 真光家庭 聯絡我們 最新消息最新消息和活動 學生成就 校慶 組織辦學團體 教職員 學生組織 家長教師會 校友會 學與教本校課程 學科中國語文 普通話 英國語文 跨學科英語課程 (LAC) 數學 公民與社會發展 公民、經濟與社會 物理 化學 生物 綜合科學 STEAM 資訊及通訊科技 中史 歷史 地理 經濟 企業、會計與財務概論 健康管理與社會關懷 聖經 家政 音樂 視覺藝術 體育 資優教育 STEAM 教育 閱讀推廣 非華語學生支援措施 校園生活價值觀教育 社會服務 體藝發展 生涯規劃 課外活動 文件學校文件 刊物 入學資訊 獎助學金申請 招聘及招標 .elementor-16502 .elementor-element.elementor-element-450bd9c6:not(.elementor-m",
+        "updated": true
+      }
+    },
+    {
+      "schoolId": "培僑中學",
+      "schoolName": "培僑中學",
+      "website": "https://www.pkms.edu.hk",
+      "scrapedAt": "2026-04-21T14:50:20.330Z",
+      "status": "success",
+      "data": {
+        "openStatus": "需檢查",
+        "transferTime": "",
+        "admissionUrl": "https://www.pkms.edu.hk/apply.html",
+        "details": "首頁培僑簡介培僑歷史校徽校歌行政架構辦學理念友校名單政策及指引入學申請入學申請系統新生入學指引學費減免獎學金 學費及宿費宿舍園地教與學網上學習專區校務計劃-報告評估指引及政策校本課後學習及支援計劃生涯規劃及升學就業專區最新消息電子刊物Connect凌採社人物專訪活動剪影特訊凌機一觸讀書札記通訊培僑博客跨越活動剪影傳媒報道聯絡我們職位空缺駐校社工 入學申請 學校概覽 培僑中學入學申請系統 學費及宿費 新生報名須知 如果你無法閱讀以上表格，請按點擊下載Adobe Reader 實用",
+        "updated": true
+      }
+    },
+    {
+      "schoolId": "顯理中學",
+      "schoolName": "顯理中學",
+      "website": "https://www.henrietta.edu.hk",
+      "scrapedAt": "2026-04-21T14:50:26.293Z",
+      "status": "no_info",
+      "data": {
+        "openStatus": "",
+        "transferTime": "",
+        "admissionUrl": "https://henrietta.edu.hk/en/enrolment/admissions2/"
+      }
+    },
+    {
+      "schoolId": "保良局馬錦明夫人章馥仙中學",
+      "schoolName": "保良局馬錦明夫人章馥仙中學",
+      "website": "https://www.plkcfs.edu.hk",
+      "scrapedAt": "2026-04-21T14:50:35.214Z",
+      "status": "success",
+      "data": {
+        "openStatus": "需檢查",
+        "transferTime": "",
+        "admissionUrl": "https://www.plkcfs.edu.hk/en/site/view?name=Admissions",
+        "details": "sion talk and Q&A session 中二至中四插班申請表 (請用A4白紙編印) Application Form for S2-S4 Transfer Student (Please use A4 white paper to print the form) function pdf_iframe_replace() { const baseUrl = \"https://www.plkcfs.edu.hk\"; function fixUrl(url) { if (url.match(\"/^\\//\")) { url = baseUrl.url; } return url; } $('ifr",
+        "updated": true
+      }
+    },
+    {
+      "schoolId": "梁式芝書院",
+      "schoolName": "梁式芝書院",
+      "website": "https://www.lscc.edu.hk",
+      "scrapedAt": "2026-04-21T14:50:40.978Z",
+      "status": "success",
+      "data": {
+        "openStatus": "需檢查",
+        "transferTime": "",
+        "admissionUrl": "https://www.lscc.edu.hk/en/subject/admission",
+        "details": "Key Dates for S1 Admission 中一收生重要事項日程表 2026 S1 Discretionary Places 中一自行分配學位簡介 S2-S4 Admission",
+        "updated": true
+      }
+    },
+    {
+      "schoolId": "寧波公學",
+      "schoolName": "寧波公學",
+      "website": "http://www.npc.edu.hk",
+      "scrapedAt": "2026-04-21T14:50:48.380Z",
+      "status": "success",
+      "data": {
+        "openStatus": "需檢查",
+        "transferTime": "",
+        "admissionUrl": "http://www.npc.edu.hk/tc/%E4%B8%AD%E4%B8%80%E8%87%AA%E8%A1%8C%E5%88%86%E9%85%8D%E5%AD%B8%E4%BD%8D%E7%94%B3%E8%AB%8B",
+        "details": "伉儷李本俊獎學金李達三葉耀珍伉儷李本俊教育基金李達三葉耀珍獎學金香港本地大學獎學基金學校設施科組網頁入學申請中一自行分配學位申請中一轉校申請插班生申請校曆表教職員合照學校概覽校訊援助基金捐款登記表學與教教師名單科目結構優秀教師學生培育九龍地域傑出學生觀塘區傑出學生觀塘區優秀學生獎勵計劃拔尖補底寧波尖子寧波尖子計劃內容寧波尖子手冊鑽石/金/銀尖子名單尖子活動/比賽推廣2017-18活動/比賽2016-17活動/比賽2015-16活動/比賽寧波大使學生成績頒獎禮得獎名單學業成績進步獎晨讀計劃生活教育健康校園政策寧波公學的環保措施價值情意培育語文能力提升中國語文中文科全方位學習新學制下的中國語文課中文學會培訓寧波學生成為說話高手的搖籃英國語文英文學會英語自學園地英語活動照片英文科刊物學生獎項普通話語文文化活動資助計劃教師專業發展教師發展日電子學習教學語言校園動向活動照片25-26 相簿24-25 相簿23-24 相簿22-23 相簿21-22 相簿20-21 相簿19-20 相簿18-19 相簿17-18 相簿16-17 相簿15-16 相簿學校通告姊妹學校頒獎典禮表格下載課外活動 學會網頁學生得獎名單境外學習活動康文署寓樂頻道連結EClass內聯網系統Common Log-OnEngli",
+        "updated": true
+      }
+    },
+    {
+      "schoolId": "寧波第二中學",
+      "schoolName": "寧波第二中學",
+      "website": "http://www.np2c.edu.hk",
+      "scrapedAt": "2026-04-21T14:50:53.681Z",
+      "status": "no_info",
+      "data": {
+        "openStatus": "",
+        "transferTime": "",
+        "admissionUrl": "http://www.np2c.edu.hk/assets/Admission/"
+      }
+    },
+    {
+      "schoolId": "基督教聖約教會堅樂中學",
+      "schoolName": "基督教聖約教會堅樂中學",
+      "website": "https://www.holmglad.edu.hk",
+      "scrapedAt": "2026-04-21T14:50:58.405Z",
+      "status": "success",
+      "data": {
+        "openStatus": "已截止",
+        "transferTime": "2026年9月, 2026年5月, 2026年5月",
+        "admissionUrl": "https://www.holmglad.edu.hk/CustomPage/paragraphGroup.aspx?webPageId=59&pageId=131&nnnid=62",
+        "details": "曆班級資料成就學生名人榜校友及學生成就校園生活福音工作課外活動學生團契相片集影片集焦點消息入學及其他申請中一自行分配學位中一轉校生(叩門學位)中二至中五插班申請中六重讀申請其他申請家長及學生資訊學校通告學校通訊家校通訊手機應用程式家長及學生支援學生校園生活指引(25-26)電子學習自攜裝置(BYOD)資訊班級資料家長教師會學生人身意外保險學生資助處津貼計劃學生校服校內IT資源使用手冊收集個人資料聲明查詢聯絡我們登入 入學及其他申請中一自行分配學位中一轉校生(叩門學位)中二至中五插班申請中六重讀申請其他申請",
+        "updated": true
+      }
+    },
+    {
+      "schoolId": "仁濟醫院羅陳楚思中學",
+      "schoolName": "仁濟醫院羅陳楚思中學",
+      "website": "https://www.ychlccsc.edu.hk",
+      "scrapedAt": "2026-04-21T14:51:04.253Z",
+      "status": "success",
+      "data": {
+        "openStatus": "需檢查",
+        "transferTime": "2026-03-26, 2026-02-09, 2025-12-12",
+        "details": "eClass App 家長使用指引 eClass 繳交網上家課指引 插班生申請表 就讀證明申請表(需要5個工作天處理) 推薦信申請書(需要12個工作天處理) 2025 - 2026年度中一候補學位(叩門)申請 課外活動導師申請表 2019/20學生活動支援津貼運用報告 24-25姊妹學校互訪交流計劃 24-25姊妹學校交流計劃報告書 香港中學文憑考試 文憑試快線 中學文憑考試事項及規則短片 出席紀錄及答卷收集系統短片 HKDSE Apps(App Store) HKDSE Apps(Google Play) 新學制網上簡報 2025 年香港中學文憑試本校成績 教育局資訊科技卓越中心17-22 簡介 教育局專業發展課程 本校CoE到校支援服務 到校支援申請表 教育無邊界 教育無邊界 網上閱讀",
+        "updated": true
+      }
+    },
+    {
+      "schoolId": "陳瑞祺喇沙書院",
+      "schoolName": "陳瑞祺喇沙書院",
+      "website": "https://www.csklsc.edu.hk",
+      "scrapedAt": "2026-04-21T14:51:09.668Z",
+      "status": "no_info",
+      "data": {
+        "openStatus": "",
+        "transferTime": "",
+        "admissionUrl": "https://www.csklsc.edu.hk/CustomPage/paragraphGroup.aspx?webPageId=9&pageId=9&nnnid=14"
+      }
+    },
+    {
+      "schoolId": "何文田官立中學",
+      "schoolName": "何文田官立中學",
+      "website": "https://www.hmtgss.edu.hk",
+      "scrapedAt": "2026-04-21T14:51:16.902Z",
+      "status": "success",
+      "data": {
+        "openStatus": "需檢查",
+        "transferTime": "2025年12月, 2026年1月, 2026年3月",
+        "admissionUrl": "https://www.hmtgss.edu.hk/CustomPage/paragraphGroup.aspx?webPageId=94&pageId=329",
+        "details": "育及公民教育組社會服務組資優教育組學生支援組課外活動組學生會四社德智體群交流考察組校園電視台教師發展入學申請中一中二及中三升學資訊圖書館資訊刊物校訊學校簡介校園動態活動精彩回顧獎項21-22上學期21-22下學期22-23 上學期22-23 下學期23-24 上學期23-24 下學期24-25 上學期24-25 下學期25-26 上學期獎學金獎學金得獎名單New 六十五周年校慶2023-2024年度校慶中文主題標語創作比賽2023-2024年度校慶中文徵文比賽2023-2024年度校慶英文主題標語創作比賽2023-2024年度校慶標誌設計2023-2024年度運動服裝設計比賽六十五周年校慶活動六十五周年校慶晚宴六十五周年校慶徐立之教授講座六十五週年校慶開放日六十五周年校慶學生藝術作品展六十五周年校慶何官歷史長廊六十五周年校慶中二級白欖創作比賽周年音樂會暨六十五周年校慶閉幕禮連結家教會校友會eClass家長智 net學校導覽其他2024/25學年「心繫家國」 中醫學寶庫探究---專題研習報告比賽暨成果展覽2024/25學年「心繫家國」中醫學寶庫探究專題研習報告比賽暨成果展覽",
+        "updated": true
+      }
+    },
+    {
+      "schoolId": "仁濟醫院王華湘中學",
+      "schoolName": "仁濟醫院王華湘中學",
+      "website": "https://www.ychwwsss.edu.hk",
+      "scrapedAt": "2026-04-21T14:51:23.680Z",
+      "status": "no_info",
+      "data": {
+        "openStatus": "",
+        "transferTime": "",
+        "admissionUrl": "https://www.ychwwsss.edu.hk/content.php?wid=15"
+      }
+    },
+    {
+      "schoolId": "九龍文理書院",
+      "schoolName": "九龍文理書院",
+      "website": "http://www.cckln.edu.hk",
+      "scrapedAt": "2026-04-21T14:51:34.030Z",
+      "status": "no_info",
+      "data": {
+        "openStatus": "",
+        "transferTime": "",
+        "admissionUrl": "http://www.cckln.edu.hk/en/05_News/Admission.php"
+      }
+    },
+    {
+      "schoolId": "香港神託會培敦中學",
+      "schoolName": "香港神託會培敦中學",
+      "website": "https://www.pooitun.edu.hk",
+      "scrapedAt": "2026-04-21T14:51:39.097Z",
+      "status": "success",
+      "data": {
+        "openStatus": "需檢查",
+        "transferTime": "2026-03-22, 2026-03-21, 2026-03-14",
+        "details": "中整體規劃公開試成績培敦獎學金學科學與教協調委員會本年度關注項目語文政策課後學習支援計劃校外協作計劃申請插班需知 生命教育生命及公民教育簡介生命教育策略─全方位關顧生命教育活動一覽刊物及文章珍愛生命頻道各界獎項及肯定傑出生命教育教案同行伙伴贈言 學生成就本年度校外獲獎誌成就廊學生作品 活動剪影活動相簿焦點活動傳媒剪影 快速連結學習平台eClass 內聯網香港資訊教育城i-Learner友好連結香港神託會香港神託會主辦馬錦明慈善基金馬可賓紀念中學香港神託會培基書院香港神託會培賢小學香港神託會培基小學香港神託會培恩幼稚園香港神託會培真幼稚園讚頌之園＊Praising Paradise香港神託會培敦中學校友會圖書館學生WebdiskOffice 365Google SuiteEDB 電子化服務入門網站Pooi Tun Facebook招聘及招標招聘招標五十週年金禧校慶委員會成員全年活動金禧前奏活動金禧校慶啟動禮培敦拾道攝影比賽金禧校慶標語金禧校慶標誌培敦50周年校慶意象音樂劇場 聯絡我們學校位置圖駕駛位置圖",
+        "updated": true
+      }
+    }
+  ]
+}
