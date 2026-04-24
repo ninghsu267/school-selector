@@ -69,7 +69,7 @@ export default function UserManagement() {
     }
 
     try {
-      const user = users.find(u => u.id === userId);
+      const user = (users || []).find(u => u?.id === userId);
       if (user) {
         const passwordHash = await hashPassword(DEFAULT_PASSWORD);
         await updateUserDB({ ...user, passwordHash });
@@ -82,7 +82,7 @@ export default function UserManagement() {
 
   const handleToggleActive = async (userId: string, isActive: boolean) => {
     try {
-      const user = users.find(u => u.id === userId);
+      const user = (users || []).find(u => u?.id === userId);
       if (user) {
         await updateUserDB({ ...user, isActive });
         message.success(isActive ? '用户已启用' : '用户已禁用');
