@@ -1,19 +1,19 @@
 import { useState } from 'react';
-import type { Application } from '../../types';
+import type { ApplicationWithUser } from '../../../lib/db-new';
 import { APPLICATION_STATUSES } from '../../lib/utils';
 import { Modal, Form, Select, DatePicker, Input, Button, Space } from 'antd';
 import dayjs from 'dayjs';
 
 interface ApplicationEditProps {
-  application: Application;
-  onSave: (application: Application) => void;
+  application: ApplicationWithUser;
+  onSave: (application: ApplicationWithUser) => void;
   onClose: () => void;
 }
 
 const { TextArea } = Input;
 
 export default function ApplicationEdit({ application, onSave, onClose }: ApplicationEditProps) {
-  const [app, setApp] = useState<Application>({ ...application });
+  const [app, setApp] = useState<ApplicationWithUser>({ ...application });
 
   const handleSave = () => {
     onSave({ ...app, updatedAt: Date.now() });

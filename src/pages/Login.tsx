@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { Form, Input, Button, Card, message } from 'antd';
-import { UserOutlined, LockOutlined } from '@ant-design/icons';
+import { MailOutlined, LockOutlined } from '@ant-design/icons';
 import { useAuth } from '../contexts/AuthContext';
 
 interface LoginForm {
-  username: string;
+  email: string;
   password: string;
 }
 
@@ -19,12 +19,12 @@ export default function Login() {
     // Simulate network delay for better UX
     await new Promise(resolve => setTimeout(resolve, 500));
 
-    const success = login(values.username, values.password);
+    const success = await login(values.email, values.password);
 
     if (success) {
       message.success('登录成功！');
     } else {
-      message.error('用户名或密码错误');
+      message.error('邮箱或密码错误');
     }
 
     setLoading(false);
@@ -49,13 +49,16 @@ export default function Login() {
           size="large"
         >
           <Form.Item
-            name="username"
-            rules={[{ required: true, message: '请输入用户名' }]}
+            name="email"
+            rules={[
+              { required: true, message: '请输入邮箱' },
+              { type: 'email', message: '请输入有效的邮箱地址' },
+            ]}
           >
             <Input
-              prefix={<UserOutlined className="text-gray-400" />}
-              placeholder="用户名"
-              autoComplete="username"
+              prefix={<MailOutlined className="text-gray-400" />}
+              placeholder="邮箱"
+              autoComplete="email"
             />
           </Form.Item>
 

@@ -1,18 +1,12 @@
 import { useNavigate, useLocation } from 'react-router-dom';
-import { Menu, Button, Avatar, Dropdown } from 'antd';
-import { DashboardOutlined, BookOutlined, SettingOutlined, LogoutOutlined, UserOutlined } from '@ant-design/icons';
+import { Menu, Avatar, Dropdown } from 'antd';
+import { DashboardOutlined, BookOutlined, SettingOutlined, LogoutOutlined, UserOutlined, TeamOutlined, ToolOutlined } from '@ant-design/icons';
 import { useAuth } from '../../contexts/AuthContext';
-
-const navItems = [
-  { key: '/dashboard', label: '总览', icon: <DashboardOutlined /> },
-  { key: '/schools', label: '学校库', icon: <BookOutlined /> },
-  { key: '/settings', label: '设置', icon: <SettingOutlined /> },
-];
 
 export default function Sidebar() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { user, logout } = useAuth();
+  const { user, logout, isAdmin } = useAuth();
 
   const handleLogout = () => {
     logout();
@@ -28,6 +22,57 @@ export default function Sidebar() {
     },
   ];
 
+  // Determine which menu item is selected
+  const getSelectedKey = () => {
+    if (location.pathname.startsWith('/schools')) return '/schools';
+    if (location.pathname.startsWith('/settings/users')) return '/settings/users';
+    if (location.pathname.startsWith('/settings/system')) return '/settings/system';
+    if (location.pathname.startsWith('/settings')) return '/settings/system';
+    return '/dashboard';
+  };
+
+  // Get open keys for settings submenu
+  const getOpenKeys = () => {
+    if (location.pathname.startsWith('/settings')) {
+      return ['settings'];
+    }
+    return [];
+  };
+
+  const menuItems = [
+    {
+      key: '/dashboard',
+      icon: <DashboardOutlined />,
+      label: '总览',
+      onClick: () => navigate('/dashboard'),
+    },
+    {
+      key: '/schools',
+      icon: <BookOutlined />,
+      label: '学校库',
+      onClick: () => navigate('/schools'),
+    },
+    ...(isAdmin ? [{
+      key: 'settings',
+      icon: <SettingOutlined />,
+      label: '设置',
+      children: [
+        {
+          key: '/settings/system',
+          icon: <ToolOutlined />,
+          label: '系统设置',
+          onClick: () => navigate('/settings/system'),
+        },
+        {
+          key: '/settings/users',
+          icon: <TeamOutlined />,
+          label: '用户管理',
+          onClick: () => navigate('/settings/users'),
+        },
+      ],
+    }] : []),
+  ];
+
   return (
     <aside className="fixed left-0 top-0 h-screen w-64 bg-white border-r border-gray-200 p-4 z-10 flex flex-col">
       <div className="mb-8">
@@ -37,9 +82,9 @@ export default function Sidebar() {
 
       <Menu
         mode="inline"
-        selectedKeys={[location.pathname]}
-        items={navItems}
-        onClick={({ key }) => navigate(key)}
+        selectedKeys={[getSelectedKey()]}
+        defaultOpenKeys={getOpenKeys()}
+        items={menuItems}
         style={{ border: 'none', background: 'transparent' }}
         className="flex-1"
       />
@@ -59,9 +104,11 @@ export default function Sidebar() {
             />
             <div className="flex-1 min-w-0">
               <p className="text-sm font-medium text-gray-900 truncate">
-                {user?.username}
+                {user?.email}
               </p>
-              <p className="text-xs text-gray-500">点击退出登录</p>
+              <p className="text-xs text-gray-500">
+                {user?.role === 'admin' ? '管理员' : '用户'}
+              </p>
             </div>
           </div>
         </Dropdown>

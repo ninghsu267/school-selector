@@ -2,19 +2,22 @@ import { useState, useEffect } from 'react';
 import StatusTabs from '../components/applications/StatusTabs';
 import ApplicationCard from '../components/applications/ApplicationCard';
 import ApplicationEdit from '../components/applications/ApplicationEdit';
-import { getAllApplications, updateApplication, deleteApplication } from '../lib/db';
-import type { Application } from '../types';
+import { getApplicationsByUser, updateApplication, deleteApplication, initializeDatabase, type ApplicationWithUser } from '../../lib/db-new';
 import { APPLICATION_STATUSES } from '../lib/utils';
+import { useAuth } from '../contexts/AuthContext';
 
 export default function Applications() {
-  const [applications, setApplications] = useState<Application[]>([]);
+  const { user } = useAuth();
+  const [applications, setApplications] = useState<ApplicationWithUser[]>([]);
   const [loading, setLoading] = useState(true);
   const [activeStatus, setActiveStatus] = useState('');
-  const [editingApp, setEditingApp] = useState<Application | null>(null);
+  const [editingApp, setEditingApp] = useState<ApplicationWithUser | null>(null);
 
   // Load applications from IndexedDB
   const loadApplications = async () => {
-    const apps = await getAllApplications();
+    if (!user) return;
+    await initializeDatabase();
+    const apps = await getApplicationsByUser(user.id);
     // Sort by updatedAt descending
     setApplications(apps.sort((a, b) => b.updatedAt - a.updatedAt));
     setLoading(false);
@@ -24,7 +27,7 @@ export default function Applications() {
   useEffect(() => {
     loadApplications();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [user]);
 
   const filteredApps = activeStatus
     ? applications.filter((app) => app.status === activeStatus)
@@ -35,7 +38,7 @@ export default function Applications() {
     return acc;
   }, {} as Record<string, number>);
 
-  const handleSave = async (updatedApp: Application) => {
+  const handleSave = async (updatedApp: ApplicationWithUser) => {
     await updateApplication(updatedApp);
     await loadApplications();
   };

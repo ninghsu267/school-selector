@@ -18,7 +18,9 @@
       "Bash(pkill *)",
       "Bash(awk '{print $2}')",
       "Bash(xargs kill *)",
-      "Bash(python3 *)"
+      "Bash(python3 *)",
+      "Bash(pnpm install *)",
+      "Bash(pnpm dev *)"
     ]
   }
 }

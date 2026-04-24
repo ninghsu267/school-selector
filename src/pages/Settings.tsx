@@ -1,10 +1,12 @@
-import { clearAllData, getAllSchools, getAllApplications, importApplicationsFromExcel } from '../lib/db';
+import { clearAllData, getAllSchools, getApplicationsByUser } from '../../lib/db-new';
 import { Button, Space, message, Card, Typography, Alert } from 'antd';
-import { DownloadOutlined, DeleteOutlined, SyncOutlined } from '@ant-design/icons';
+import { DownloadOutlined, DeleteOutlined } from '@ant-design/icons';
+import { useAuth } from '../contexts/AuthContext';
 
 const { Title, Text } = Typography;
 
 export default function Settings() {
+  const { user } = useAuth();
   const [messageApi, contextHolder] = message.useMessage();
 
   const showMessage = (type: 'success' | 'error', text: string) => {
@@ -12,17 +14,20 @@ export default function Settings() {
   };
 
   const handleExport = async () => {
+    if (!user) return;
+
     try {
       const [schools, applications] = await Promise.all([
         getAllSchools(),
-        getAllApplications(),
+        getApplicationsByUser(user.id),
       ]);
 
       const data = {
+        user: user.email,
         schools,
         applications,
         exportedAt: new Date().toISOString(),
-        version: '1.0.0'
+        version: '2.0.0'
       };
 
       const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
@@ -60,25 +65,10 @@ export default function Settings() {
     }
   };
 
-  const handleReimportFromExcel = async () => {
-    const confirmed = confirm(
-      '确定要从 Excel 重新导入申请资料吗？\n\n此操作将覆盖当前的申请记录。'
-    );
-
-    if (confirmed) {
-      try {
-        await importApplicationsFromExcel();
-        showMessage('success', '申请资料已从 Excel 重新导入！请刷新页面查看更新。');
-      } catch {
-        showMessage('error', '导入失败，请稍后再试。');
-      }
-    }
-  };
-
   return (
     <div style={{ maxWidth: 800 }}>
       {contextHolder}
-      <Title level={2}>设置 Settings</Title>
+      <Title level={2}>系统设置 System Settings</Title>
 
       <Card title="资料管理 Data Management" style={{ marginBottom: 16 }}>
         <Text type="secondary" style={{ display: 'block', marginBottom: 16 }}>
@@ -91,13 +81,6 @@ export default function Settings() {
             onClick={handleExport}
           >
             导出所有资料
-          </Button>
-
-          <Button
-            icon={<SyncOutlined />}
-            onClick={handleReimportFromExcel}
-          >
-            从 Excel 重新导入
           </Button>
 
           <Button
@@ -119,7 +102,7 @@ export default function Settings() {
       <Card title="关于 About" style={{ marginBottom: 16 }}>
         <Space direction="vertical">
           <Text strong>HK中学转学易</Text>
-          <Text>版本 Version: 1.0.0</Text>
+          <Text>版本 Version: 2.0.0</Text>
           <Text type="secondary">可怜天下父母心</Text>
         </Space>
       </Card>
@@ -133,6 +116,7 @@ export default function Settings() {
             <li>建议定期导出资料以备份</li>
             <li>学校资料来源：教育局及各学校官方网站</li>
             <li>申请状态更新后会自动排序至最上方</li>
+            <li>每个用户的申请数据相互独立</li>
           </ul>
         }
       />

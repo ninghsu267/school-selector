@@ -1,59 +1,115 @@
-import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { createContext, useContext, useState, useEffect, type ReactNode } from 'react';
+import {
+  getUserByEmail,
+  initializeDatabase,
+  updateUser,
+} from '../../lib/db-new';
+import { signToken, verifyToken, verifyPassword } from '../../lib/auth-local';
 
-interface User {
-  username: string;
+interface AuthUser {
+  id: string;
+  email: string;
+  role: 'admin' | 'user';
 }
 
 interface AuthContextType {
-  user: User | null;
-  login: (username: string, password: string) => boolean;
+  user: AuthUser | null;
+  login: (email: string, password: string) => Promise<boolean>;
   logout: () => void;
   isAuthenticated: boolean;
+  isAdmin: boolean;
+  loading: boolean;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-// Valid credentials
-const VALID_USERNAME = 'ninghsu267';
-const VALID_PASSWORD = 'imissMarcus1222!';
-
-const STORAGE_KEY = 'school_selector_auth';
+const TOKEN_KEY = 'school_selector_token';
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useState<AuthUser | null>(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Check for existing session on mount
-    const stored = localStorage.getItem(STORAGE_KEY);
-    if (stored) {
-      try {
-        const parsed = JSON.parse(stored);
-        if (parsed.username === VALID_USERNAME) {
-          setUser(parsed);
+    // Initialize database and check for existing session
+    const init = async () => {
+      await initializeDatabase();
+
+      const token = localStorage.getItem(TOKEN_KEY);
+      if (token) {
+        const payload = verifyToken(token);
+        if (payload) {
+          setUser({
+            id: payload.userId,
+            email: payload.email,
+            role: payload.role,
+          });
+        } else {
+          localStorage.removeItem(TOKEN_KEY);
         }
-      } catch {
-        localStorage.removeItem(STORAGE_KEY);
       }
-    }
+      setLoading(false);
+    };
+
+    init();
   }, []);
 
-  const login = (username: string, password: string): boolean => {
-    if (username === VALID_USERNAME && password === VALID_PASSWORD) {
-      const newUser = { username };
-      setUser(newUser);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(newUser));
+  const login = async (email: string, password: string): Promise<boolean> => {
+    try {
+      const dbUser = await getUserByEmail(email);
+
+      if (!dbUser || !dbUser.isActive) {
+        return false;
+      }
+
+      const isValid = await verifyPassword(password, dbUser.passwordHash);
+      if (!isValid) {
+        return false;
+      }
+
+      // Update last login
+      await updateUser({
+        ...dbUser,
+        lastLoginAt: Date.now(),
+      });
+
+      // Create token
+      const payload = {
+        userId: dbUser.id,
+        email: dbUser.email,
+        role: dbUser.role,
+      };
+      const token = signToken(payload);
+
+      localStorage.setItem(TOKEN_KEY, token);
+      setUser({
+        id: dbUser.id,
+        email: dbUser.email,
+        role: dbUser.role,
+      });
+
       return true;
+    } catch (error) {
+      console.error('Login error:', error);
+      return false;
     }
-    return false;
   };
 
   const logout = () => {
+    localStorage.removeItem(TOKEN_KEY);
     setUser(null);
-    localStorage.removeItem(STORAGE_KEY);
   };
 
   return (
-    <AuthContext.Provider value={{ user, login, logout, isAuthenticated: !!user }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        login,
+        logout,
+        isAuthenticated: !!user,
+        isAdmin: user?.role === 'admin',
+        loading,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );

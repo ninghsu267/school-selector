@@ -2,8 +2,8 @@ import { useState, useEffect } from 'react';
 import { Modal, Input, List, Tag, Button, Empty, Spin, message } from 'antd';
 import { SearchOutlined, PlusOutlined } from '@ant-design/icons';
 import type { School } from '../../types';
-import { getAllSchools, addApplication } from '../../lib/db';
-import { generateId } from '../../lib/utils';
+import { getAllSchools, addApplication, generateId, type ApplicationWithUser } from '../../../lib/db-new';
+import { useAuth } from '../../contexts/AuthContext';
 
 interface AddSchoolModalProps {
   open: boolean;
@@ -13,6 +13,7 @@ interface AddSchoolModalProps {
 }
 
 export default function AddSchoolModal({ open, onClose, onAdded, existingSchoolIds }: AddSchoolModalProps) {
+  const { user } = useAuth();
   const [searchTerm, setSearchTerm] = useState('');
   const [schools, setSchools] = useState<School[]>([]);
   const [filteredSchools, setFilteredSchools] = useState<School[]>([]);
@@ -48,13 +49,19 @@ export default function AddSchoolModal({ open, onClose, onAdded, existingSchoolI
   };
 
   const handleAddSchool = async (school: School) => {
+    if (!user) {
+      message.error('请先登录');
+      return;
+    }
+
     setAdding(true);
     try {
-      const newApp = {
+      const newApp: ApplicationWithUser = {
         id: generateId(),
+        userId: user.id,
         schoolId: school.id,
         schoolName: school.name,
-        status: '待提交' as const,
+        status: '待提交',
         submitDate: null,
         examDate: null,
         interviewDate: null,

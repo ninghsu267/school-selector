@@ -3,15 +3,25 @@ import { useSearchParams } from 'react-router-dom';
 import SchoolFilters from '../components/schools/SchoolFilters';
 import SchoolTable from '../components/schools/SchoolTable';
 import SchoolDetail from '../components/schools/SchoolDetail';
-import { getAllSchools, filterSchools, addApplication, getApplicationBySchoolId, getAllApplications, seedSchoolsIfNeeded, reSeedSchools, importApplicationsFromExcel } from '../lib/db';
-import type { School, Application } from '../types';
-import { generateId } from '../lib/utils';
+import {
+  getAllSchools,
+  filterSchools,
+  addApplication,
+  getApplicationBySchoolId,
+  getApplicationsByUser,
+  initializeDatabase,
+  type ApplicationWithUser,
+} from '../../lib/db-new';
+import type { School } from '../types';
+import { generateId } from '../../lib/db-new';
 import { useNavigate } from 'react-router-dom';
 import { Button } from 'antd';
 import { ReloadOutlined } from '@ant-design/icons';
+import { useAuth } from '../contexts/AuthContext';
 
 export default function Schools() {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [searchParams] = useSearchParams();
   const [schools, setSchools] = useState<School[]>([]);
   const [loading, setLoading] = useState(true);
@@ -44,40 +54,36 @@ export default function Schools() {
   // Load tracked school IDs on mount and when refreshKey changes
   useEffect(() => {
     async function loadTrackedSchools() {
-      // First ensure schools are seeded
-      await seedSchoolsIfNeeded();
-      // Then check if we need to import from Excel
-      const existingApps = await getAllApplications();
-      if (existingApps.length === 0) {
-        await importApplicationsFromExcel();
-      }
-      // Finally load tracked school IDs
-      const apps = await getAllApplications();
+      if (!user) return;
+      await initializeDatabase();
+      const apps = await getApplicationsByUser(user.id);
       setTrackedSchoolIds(apps.map(app => app.schoolId));
     }
     loadTrackedSchools();
-  }, [refreshKey]);
+  }, [refreshKey, user]);
 
   // Handle schoolId query parameter - show school detail if provided
   useEffect(() => {
     async function handleSchoolIdParam() {
       const schoolId = searchParams.get('schoolId');
-      if (schoolId && schools.length > 0) {
+      if (schoolId && schools.length > 0 && user) {
         const school = schools.find(s => s.id === schoolId);
         if (school) {
           setSelectedSchool(school);
-          const existing = await getApplicationBySchoolId(school.id);
+          const existing = await getApplicationBySchoolId(school.id, user.id);
           setIsAlreadyTracked(!!existing);
         }
       }
     }
     handleSchoolIdParam();
-  }, [searchParams, schools]);
+  }, [searchParams, schools, user]);
 
   // Load schools
   useEffect(() => {
     async function loadSchools() {
       setLoading(true);
+      await initializeDatabase();
+
       if (filters.search || filters.band.length > 0 || filters.type ||
           filters.language || filters.district || filters.gender || filters.openStatus) {
         const results = await filterSchools(filters);
@@ -93,7 +99,7 @@ export default function Schools() {
 
   const handleRefreshSchools = async () => {
     setLoading(true);
-    await reSeedSchools();
+    await initializeDatabase();
     const all = await getAllSchools();
     setSchools(all);
     setLoading(false);
@@ -101,20 +107,24 @@ export default function Schools() {
   };
 
   const handleSelectSchool = async (school: School) => {
+    if (!user) return;
     setSelectedSchool(school);
-    const existing = await getApplicationBySchoolId(school.id);
+    const existing = await getApplicationBySchoolId(school.id, user.id);
     setIsAlreadyTracked(!!existing);
   };
 
   const handleAddToTracking = async (school: School) => {
-    const existing = await getApplicationBySchoolId(school.id);
+    if (!user) return;
+
+    const existing = await getApplicationBySchoolId(school.id, user.id);
     if (existing) {
       alert('此学校已在申请清单中！');
       return;
     }
 
-    const newApp: Application = {
+    const newApp: ApplicationWithUser = {
       id: generateId(),
+      userId: user.id,
       schoolId: school.id,
       schoolName: school.name,
       status: '待提交',

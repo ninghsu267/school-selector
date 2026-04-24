@@ -1,12 +1,19 @@
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { Input, Button } from 'antd';
 import { SearchOutlined, PlusOutlined } from '@ant-design/icons';
 import StatsCards from '../components/dashboard/StatsCards';
-import QuickActions from '../components/dashboard/QuickActions';
 import NewsSection from '../components/dashboard/NewsSection';
-import { getDashboardStats, getAllApplications, getAllSchools, seedSchoolsIfNeeded, updateApplication, deleteApplication, importApplicationsFromExcel } from '../lib/db';
-import type { DashboardStats, Application, School } from '../types';
+import {
+  getDashboardStats,
+  getApplicationsByUser,
+  getAllSchools,
+  initializeDatabase,
+  updateApplication,
+  deleteApplication,
+  type ApplicationWithUser,
+} from '../../lib/db-new';
+import { useAuth } from '../contexts/AuthContext';
+import type { School } from '../types';
 import ApplicationTable from '../components/applications/ApplicationTable';
 import ApplicationEdit from '../components/applications/ApplicationEdit';
 import AddSchoolModal from '../components/applications/AddSchoolModal';
@@ -24,8 +31,8 @@ const STATUS_PRIORITY: Record<string, number> = {
 };
 
 export default function Dashboard() {
-  const navigate = useNavigate();
-  const [stats, setStats] = useState<DashboardStats>({
+  const { user } = useAuth();
+  const [stats, setStats] = useState({
     totalTracked: 0,
     pendingSubmission: 0,
     upcomingEvents: 0,
@@ -41,9 +48,9 @@ export default function Dashboard() {
       '已退出': 0,
     },
   });
-  const [applications, setApplications] = useState<Application[]>([]);
+  const [applications, setApplications] = useState<ApplicationWithUser[]>([]);
   const [loading, setLoading] = useState(true);
-  const [editingApp, setEditingApp] = useState<Application | null>(null);
+  const [editingApp, setEditingApp] = useState<ApplicationWithUser | null>(null);
   const [schoolsMap, setSchoolsMap] = useState<Map<string, School>>(new Map());
   const [searchTerm, setSearchTerm] = useState('');
   const [addModalOpen, setAddModalOpen] = useState(false);
@@ -56,19 +63,16 @@ export default function Dashboard() {
     : applications;
 
   const loadApplications = async () => {
-    await seedSchoolsIfNeeded();
+    if (!user) return;
 
-    // Check if we have existing applications, if not import from Excel
-    const existingApps = await getAllApplications();
-    if (existingApps.length === 0) {
-      await importApplicationsFromExcel();
-    }
+    await initializeDatabase();
 
     const [statsData, apps, schools] = await Promise.all([
-      getDashboardStats(),
-      getAllApplications(),
+      getDashboardStats(user.id),
+      getApplicationsByUser(user.id),
       getAllSchools(),
     ]);
+
     // Create schools map for quick lookup
     const schoolsMapObj = new Map<string, School>();
     schools.forEach(school => schoolsMapObj.set(school.id, school));
@@ -87,28 +91,15 @@ export default function Dashboard() {
   useEffect(() => {
     loadApplications();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [user]);
 
-  const handleAddSchool = () => navigate('/schools');
-
-  const handleExport = () => {
-    const data = JSON.stringify(applications, null, 2);
-    const blob = new Blob([data], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'applications.json';
-    a.click();
-    URL.revokeObjectURL(url);
-  };
-
-  const handleSave = async (updatedApp: Application) => {
+  const handleSave = async (updatedApp: ApplicationWithUser) => {
     await updateApplication(updatedApp);
     await loadApplications();
     window.dispatchEvent(new Event('refresh-news'));
   };
 
-  const handleDelete = async (app: Application) => {
+  const handleDelete = async (app: ApplicationWithUser) => {
     if (confirm('确定要从申请清单中移除此学校吗？')) {
       await deleteApplication(app.id);
       await loadApplications();
@@ -120,10 +111,6 @@ export default function Dashboard() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold">总览 Dashboard</h1>
-        <QuickActions
-          onAddSchool={handleAddSchool}
-          onExport={handleExport}
-        />
       </div>
 
       <StatsCards stats={stats} loading={loading} />
@@ -179,17 +166,6 @@ export default function Dashboard() {
           <NewsSection />
         </div>
       </div>
-
-      {/* Floating 添加 button - always visible */}
-      <Button
-        type="primary"
-        icon={<PlusOutlined />}
-        onClick={() => setAddModalOpen(true)}
-        className="fixed bottom-8 right-8 z-50 shadow-lg"
-        size="large"
-      >
-        添加
-      </Button>
 
       {editingApp && (
         <ApplicationEdit

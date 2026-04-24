@@ -1,12 +1,13 @@
 import { useNavigate } from 'react-router-dom';
 import { Table, Button, Tag, Space, Popconfirm } from 'antd';
 import { EditOutlined, DeleteOutlined } from '@ant-design/icons';
-import type { Application, School } from '../../types';
+import type { School } from '../../types';
+import type { ApplicationWithUser } from '../../../lib/db-new';
 
 interface ApplicationTableProps {
-  applications: Application[];
-  onEdit: (application: Application) => void;
-  onDelete: (application: Application) => void;
+  applications: ApplicationWithUser[];
+  onEdit: (application: ApplicationWithUser) => void;
+  onDelete: (application: ApplicationWithUser) => void;
   loading?: boolean;
   schoolsMap?: Map<string, School>;
 }
@@ -25,7 +26,7 @@ const statusColors: Record<string, string> = {
 export default function ApplicationTable({ applications, onEdit, onDelete, loading = false }: ApplicationTableProps) {
   const navigate = useNavigate();
 
-  const handleSchoolNameClick = (application: Application) => {
+  const handleSchoolNameClick = (application: ApplicationWithUser) => {
     // Navigate to schools page with school ID as a query parameter
     navigate(`/schools?schoolId=${application.schoolId}`);
   };
@@ -36,7 +37,7 @@ export default function ApplicationTable({ applications, onEdit, onDelete, loadi
       dataIndex: 'schoolName',
       key: 'schoolName',
       width: 200,
-      render: (schoolName: string, record: Application) => (
+      render: (schoolName: string, record: ApplicationWithUser) => (
         <button
           onClick={() => handleSchoolNameClick(record)}
           className="text-teal-600 cursor-pointer bg-transparent border-none p-0 text-left font-medium"
@@ -86,7 +87,7 @@ export default function ApplicationTable({ applications, onEdit, onDelete, loadi
       key: 'action',
       width: 120,
       fixed: 'right' as const,
-      render: (_: unknown, record: Application) => (
+      render: (_: unknown, record: ApplicationWithUser) => (
         <Space>
           <Button
             type="text"

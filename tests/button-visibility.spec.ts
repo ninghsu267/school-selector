@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-const BASE_URL = 'http://localhost:5176';
+const BASE_URL = 'http://localhost:5173';
 const USERNAME = 'ninghsu267';
 const PASSWORD = 'imissMarcus1222!';
 
@@ -45,20 +45,6 @@ test.describe('Button Visibility Tests', () => {
   });
 
   test('Dashboard buttons should be visible', async ({ page }) => {
-    // Check QuickActions buttons
-    const addSchoolButton = page.locator('button:has-text("新增学校")');
-    await expect(addSchoolButton).toBeVisible();
-    console.log('✓ "新增学校" button is visible');
-
-    const exportButton = page.locator('button:has-text("导出资料")');
-    await expect(exportButton).toBeVisible();
-    console.log('✓ "导出资料" button is visible');
-
-    // Check floating 添加 button
-    const floatingAddButton = page.locator('button:has-text("添加")').last();
-    await expect(floatingAddButton).toBeVisible();
-    console.log('✓ Floating "添加" button is visible');
-
     // Check header 添加 button
     const headerAddButton = page.locator('.ant-card-head button:has-text("添加")');
     if (await headerAddButton.count() > 0) {
@@ -95,11 +81,6 @@ test.describe('Button Visibility Tests', () => {
     // Verify header button is STILL visible after scrolling
     await expect(headerAddButton).toBeVisible();
     console.log('✓ Header "添加" button is STILL visible after scrolling');
-
-    // Verify floating button is ALSO STILL visible after scrolling
-    const floatingAddButton = page.locator('button:has-text("添加")').last();
-    await expect(floatingAddButton).toBeVisible();
-    console.log('✓ Floating "添加" button is STILL visible after scrolling');
 
     await page.screenshot({ path: 'test-results/dashboard-after-scroll.png', fullPage: false });
   });

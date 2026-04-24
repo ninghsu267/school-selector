@@ -1,22 +1,33 @@
-/* Remove hover effects from all buttons */
+/* Remove hover effects from all buttons - Force visibility */
 
-/* Ant Design Buttons */
+/* Ant Design Buttons - Base styles */
+.ant-btn,
 .ant-btn:hover,
 .ant-btn:focus,
-.ant-btn:active {
+.ant-btn:active,
+.ant-btn[disabled]:hover,
+.ant-btn[disabled]:focus,
+.ant-btn[disabled]:active {
   opacity: 1 !important;
+  visibility: visible !important;
   transform: none !important;
   box-shadow: none !important;
+  transition: none !important;
 }
 
+/* Ant Design Primary Buttons */
+.ant-btn-primary,
 .ant-btn-primary:hover,
 .ant-btn-primary:focus,
 .ant-btn-primary:active {
   background-color: #14b8a6 !important;
   border-color: #14b8a6 !important;
+  color: #fff !important;
   opacity: 1 !important;
 }
 
+/* Ant Design Default Buttons */
+.ant-btn-default,
 .ant-btn-default:hover,
 .ant-btn-default:focus,
 .ant-btn-default:active {
@@ -26,6 +37,8 @@
   opacity: 1 !important;
 }
 
+/* Ant Design Text Buttons */
+.ant-btn-text,
 .ant-btn-text:hover,
 .ant-btn-text:focus,
 .ant-btn-text:active {
@@ -33,6 +46,8 @@
   opacity: 1 !important;
 }
 
+/* Ant Design Link Buttons */
+.ant-btn-link,
 .ant-btn-link:hover,
 .ant-btn-link:focus,
 .ant-btn-link:active {
@@ -40,13 +55,76 @@
   opacity: 1 !important;
 }
 
-/* Ensure buttons are always visible */
-.ant-btn {
+/* Ant Design Icon Buttons */
+.ant-btn-icon-only,
+.ant-btn-icon-only:hover,
+.ant-btn-icon-only:focus,
+.ant-btn-icon-only:active {
+  opacity: 1 !important;
+}
+
+/* All buttons with icon class */
+.ant-btn .anticon,
+.ant-btn:hover .anticon,
+.ant-btn:focus .anticon,
+.ant-btn:active .anticon {
+  opacity: 1 !important;
+}
+
+/* Radix/Tailwind UI Buttons */
+button[class*="bg-primary"],
+button[class*="bg-secondary"],
+button[class*="bg-destructive"],
+button[class*="bg-accent"],
+button[class*="bg-muted"],
+button[class*="bg-card"],
+button[class*="bg-background"],
+button[class*="bg-foreground"],
+button[class*="bg-popover"],
+button[class*="bg-border"],
+button[class*="bg-input"],
+button[class*="bg-ring"],
+button:hover[class*="bg-primary"],
+button:hover[class*="bg-secondary"],
+button:hover[class*="bg-destructive"],
+button:hover[class*="bg-accent"],
+button:hover[class*="bg-muted"],
+button:hover[class*="bg-card"],
+button:hover[class*="bg-background"],
+button:hover[class*="bg-foreground"],
+button:hover[class*="bg-popover"],
+button:hover[class*="bg-border"],
+button:hover[class*="bg-input"],
+button:hover[class*="bg-ring"] {
   opacity: 1 !important;
   visibility: visible !important;
 }
 
-/* Remove any transition effects on buttons */
-.ant-btn {
+/* Generic button hover states */
+button:hover,
+button:focus,
+button:active {
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+/* Remove any opacity transitions on buttons */
+button,
+.ant-btn,
+[class*="btn"] {
   transition: none !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+/* Force visibility on all interactive elements */
+button,
+.ant-btn,
+[class*="btn"],
+[role="button"],
+a,
+.ant-menu-item,
+.ant-dropdown-menu-item {
+  opacity: 1 !important;
+  visibility: visible !important;
 }
