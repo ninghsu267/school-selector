@@ -57,41 +57,48 @@ export default function Dashboard() {
 
   // Filter applications by search term
   const filteredApplications = searchTerm
-    ? applications.filter(app =>
-        app.schoolName.toLowerCase().includes(searchTerm.toLowerCase())
+    ? (applications || []).filter(app =>
+        app?.schoolName?.toLowerCase().includes(searchTerm.toLowerCase())
       )
-    : applications;
+    : applications || [];
 
   const loadApplications = async () => {
-    if (!user) return;
+    if (!user?.id) {
+      setLoading(false);
+      return;
+    }
 
-    await initializeDatabase();
+    try {
+      await initializeDatabase();
 
-    const [statsData, apps, schools] = await Promise.all([
-      getDashboardStats(user.id),
-      getApplicationsByUser(user.id),
-      getAllSchools(),
-    ]);
+      const [statsData, apps, schools] = await Promise.all([
+        getDashboardStats(user.id),
+        getApplicationsByUser(user.id),
+        getAllSchools(),
+      ]);
 
-    // Create schools map for quick lookup
-    const schoolsMapObj = new Map<string, School>();
-    schools.forEach(school => schoolsMapObj.set(school.id, school));
-    setSchoolsMap(schoolsMapObj);
-    setStats(statsData);
-    setApplications(apps.sort((a, b) => {
-      const priorityA = STATUS_PRIORITY[a.status] || 99;
-      const priorityB = STATUS_PRIORITY[b.status] || 99;
-      if (priorityA !== priorityB) return priorityA - priorityB;
-      // Same priority: sort by updatedAt (most recent first)
-      return b.updatedAt - a.updatedAt;
-    }));
-    setLoading(false);
+      // Create schools map for quick lookup
+      const schoolsMapObj = new Map<string, School>();
+      (schools || []).forEach(school => schoolsMapObj.set(school.id, school));
+      setSchoolsMap(schoolsMapObj);
+      setStats(statsData || stats);
+      setApplications((apps || []).sort((a, b) => {
+        const priorityA = STATUS_PRIORITY[a.status] || 99;
+        const priorityB = STATUS_PRIORITY[b.status] || 99;
+        if (priorityA !== priorityB) return priorityA - priorityB;
+        return (b.updatedAt || 0) - (a.updatedAt || 0);
+      }));
+    } catch (error) {
+      console.error('Error loading dashboard:', error);
+    } finally {
+      setLoading(false);
+    }
   };
 
   useEffect(() => {
     loadApplications();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user]);
+  }, [user?.id]);
 
   const handleSave = async (updatedApp: ApplicationWithUser) => {
     await updateApplication(updatedApp);
@@ -179,7 +186,7 @@ export default function Dashboard() {
         open={addModalOpen}
         onClose={() => setAddModalOpen(false)}
         onAdded={loadApplications}
-        existingSchoolIds={applications.map(app => app.schoolId)}
+        existingSchoolIds={(applications || []).map(app => app.schoolId)}
       />
     </div>
   );
