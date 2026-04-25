@@ -40,7 +40,8 @@
       "Bash(curl *)",
       "Bash(vercel logs *)",
       "Bash(mkdir -p prisma)",
-      "Bash(cp ../prisma/schema.prisma prisma/)"
+      "Bash(cp ../prisma/schema.prisma prisma/)",
+      "Bash(vercel *)"
     ]
   }
 }
