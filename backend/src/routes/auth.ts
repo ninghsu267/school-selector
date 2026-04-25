@@ -25,7 +25,7 @@ export default async function authRoutes(fastify: FastifyInstance) {
     }
 
     // Check if user exists
-    const existingUser = await prisma.user.findUnique({
+    const existingUser = await prisma.users.findUnique({
       where: { email: body.email.toLowerCase() },
     });
 
@@ -35,7 +35,7 @@ export default async function authRoutes(fastify: FastifyInstance) {
 
     // Create user
     const passwordHash = await hashPassword(body.password);
-    const user = await prisma.user.create({
+    const user = await prisma.users.create({
       data: {
         email: body.email.toLowerCase(),
         passwordHash,
@@ -78,7 +78,7 @@ export default async function authRoutes(fastify: FastifyInstance) {
     const body = loginSchema.parse(request.body);
 
     // Find user
-    const user = await prisma.user.findUnique({
+    const user = await prisma.users.findUnique({
       where: { email: body.email.toLowerCase() },
     });
 
@@ -93,7 +93,7 @@ export default async function authRoutes(fastify: FastifyInstance) {
     }
 
     // Update last login
-    await prisma.user.update({
+    await prisma.users.update({
       where: { id: user.id },
       data: { lastLoginAt: new Date() },
     });
@@ -137,7 +137,7 @@ export default async function authRoutes(fastify: FastifyInstance) {
 
     try {
       const decoded = await fastify.jwt.verify(refreshToken) as { userId: string; email: string; role: string };
-      const user = await prisma.user.findUnique({ where: { id: decoded.userId } });
+      const user = await prisma.users.findUnique({ where: { id: decoded.userId } });
 
       if (!user || !user.isActive) {
         return reply.status(401).send({ error: 'User not found or inactive' });
@@ -160,7 +160,7 @@ export default async function authRoutes(fastify: FastifyInstance) {
       await request.jwtVerify();
       const payload = request.user as { userId: string };
 
-      const user = await prisma.user.findUnique({
+      const user = await prisma.users.findUnique({
         where: { id: payload.userId },
         select: { id: true, email: true, role: true, createdAt: true },
       });

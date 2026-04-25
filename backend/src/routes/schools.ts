@@ -6,7 +6,7 @@ import { requireAdmin } from '../middleware/auth';
 export default async function schoolsRoutes(fastify: FastifyInstance) {
   // Get all schools
   fastify.get('/', async (request, reply) => {
-    const schools = await prisma.school.findMany({
+    const schools = await prisma.schools.findMany({
       orderBy: { name: 'asc' },
     });
     return schools;
@@ -15,7 +15,7 @@ export default async function schoolsRoutes(fastify: FastifyInstance) {
   // Get school by ID
   fastify.get('/:id', async (request, reply) => {
     const params = z.object({ id: z.string() }).parse(request.params);
-    const school = await prisma.school.findUnique({
+    const school = await prisma.schools.findUnique({
       where: { id: params.id },
     });
 
@@ -37,19 +37,19 @@ export default async function schoolsRoutes(fastify: FastifyInstance) {
       language: z.string().optional(),
       district: z.string().optional(),
       gender: z.string().optional(),
-      instructionMode: z.string().optional(),
+      instruction_mode: z.string().optional(),
       address: z.string().optional(),
       phone: z.string().optional(),
       email: z.string().optional(),
       website: z.string().optional(),
-      openStatus: z.string().optional(),
-      transferTime: z.string().optional(),
+      open_status: z.string().optional(),
+      transfer_time: z.string().optional(),
       description: z.string().optional(),
-      languagePolicy: z.string().optional(),
+      language_policy: z.string().optional(),
       philosophy: z.string().optional(),
     })).parse(request.body);
 
-    const result = await prisma.school.createMany({
+    const result = await prisma.schools.createMany({
       data: body,
       skipDuplicates: true,
     });
@@ -59,7 +59,7 @@ export default async function schoolsRoutes(fastify: FastifyInstance) {
 
   // Re-seed schools (admin only)
   fastify.post('/refresh', { preHandler: requireAdmin }, async (request, reply) => {
-    await prisma.school.deleteMany({});
+    await prisma.schools.deleteMany({});
     return { message: 'Schools cleared. Use /bulk to reimport.' };
   });
 }

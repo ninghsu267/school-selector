@@ -14,18 +14,19 @@ async function main() {
 
   // Create admin user
   const adminEmail = 'ninghsu267@qq.com';
-  const existingAdmin = await prisma.user.findUnique({
+  const existingAdmin = await prisma.users.findUnique({
     where: { email: adminEmail },
   });
 
   if (!existingAdmin) {
     const passwordHash = await bcrypt.hash('imissMarcus1222!', 12);
-    await prisma.user.create({
+    await prisma.users.create({
       data: {
         email: adminEmail,
         passwordHash,
         role: 'admin',
         isActive: true,
+        updatedAt: new Date(),
       },
     });
     console.log('✓ Admin user created');
@@ -39,9 +40,9 @@ async function main() {
     const schoolsData = JSON.parse(fs.readFileSync(schoolsPath, 'utf-8'));
 
     // Clear existing schools
-    await prisma.school.deleteMany({});
+    await prisma.schools.deleteMany({});
 
-    // Insert schools
+    // Insert schools with snake_case field names
     const schools = schoolsData.map((school: any) => ({
       id: school.id,
       name: school.name || '',
@@ -51,19 +52,20 @@ async function main() {
       language: school.language || null,
       district: school.district || null,
       gender: school.gender || null,
-      instructionMode: school.instructionMode || school.instruction_mode || null,
+      instruction_mode: school.instructionMode || school.instruction_mode || null,
       address: school.address || null,
       phone: school.phone || null,
       email: school.email || null,
       website: school.website || null,
-      openStatus: school.openStatus || school.open_status || null,
-      transferTime: school.transferTime || school.transfer_time || null,
+      open_status: school.openStatus || school.open_status || null,
+      transfer_time: school.transferTime || school.transfer_time || null,
       description: school.description || null,
-      languagePolicy: school.languagePolicy || school.language_policy || null,
+      language_policy: school.languagePolicy || school.language_policy || null,
       philosophy: school.philosophy || null,
+      updatedAt: new Date(),
     }));
 
-    await prisma.school.createMany({ data: schools });
+    await prisma.schools.createMany({ data: schools });
     console.log(`✓ Imported ${schools.length} schools`);
   } else {
     console.log('⚠ Schools JSON not found at', schoolsPath);

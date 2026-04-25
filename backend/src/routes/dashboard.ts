@@ -8,8 +8,8 @@ export default async function dashboardRoutes(fastify: FastifyInstance) {
   fastify.get('/stats', { preHandler: requireAuth }, async (request, reply) => {
     const payload = request.user as { userId: string };
 
-    const applications = await prisma.application.findMany({
-      where: { userId: payload.userId },
+    const applications = await prisma.applications.findMany({
+      where: { user_id: payload.userId },
     });
 
     const statusBreakdown: Record<string, number> = {
@@ -36,10 +36,10 @@ export default async function dashboardRoutes(fastify: FastifyInstance) {
         pendingSubmission++;
       }
 
-      if (app.examDate && app.examDate >= now && app.examDate <= weekFromNow) {
+      if (app.exam_date && app.exam_date >= now && app.exam_date <= weekFromNow) {
         upcomingEvents++;
       }
-      if (app.interviewDate && app.interviewDate >= now && app.interviewDate <= weekFromNow) {
+      if (app.interview_date && app.interview_date >= now && app.interview_date <= weekFromNow) {
         upcomingEvents++;
       }
     }

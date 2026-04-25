@@ -20,13 +20,13 @@ export default async function applicationsRoutes(fastify: FastifyInstance) {
   // Get user's applications
   fastify.get('/', { preHandler: requireAuth }, async (request, reply) => {
     const payload = request.user as { userId: string };
-    const applications = await prisma.application.findMany({
-      where: { userId: payload.userId },
+    const applications = await prisma.applications.findMany({
+      where: { user_id: payload.userId },
       orderBy: { updatedAt: 'desc' },
     });
 
     // Convert status back to Chinese for client
-    return applications.map(app => ({
+    return applications.map((app: any) => ({
       ...app,
       status: toClientStatus(app.status),
     }));
@@ -38,11 +38,11 @@ export default async function applicationsRoutes(fastify: FastifyInstance) {
     const body = applicationSchema.parse(request.body);
 
     // Check if application already exists
-    const existing = await prisma.application.findUnique({
+    const existing = await prisma.applications.findUnique({
       where: {
-        userId_schoolId: {
-          userId: payload.userId,
-          schoolId: body.schoolId,
+        user_id_school_id: {
+          user_id: payload.userId,
+          school_id: body.schoolId,
         },
       },
     });
@@ -51,29 +51,30 @@ export default async function applicationsRoutes(fastify: FastifyInstance) {
       return reply.status(400).send({ error: 'Application already exists for this school' });
     }
 
-    const application = await prisma.application.create({
+    const application = await prisma.applications.create({
       data: {
-        userId: payload.userId,
-        schoolId: body.schoolId,
-        schoolName: body.schoolName,
+        user_id: payload.userId,
+        school_id: body.schoolId,
+        school_name: body.schoolName,
         status: toDBStatus(body.status || '待提交'),
-        submitDate: body.submitDate ? new Date(body.submitDate) : null,
-        examDate: body.examDate ? new Date(body.examDate) : null,
-        interviewDate: body.interviewDate ? new Date(body.interviewDate) : null,
-        applicationMethod: body.applicationMethod,
-        openGrades: body.openGrades,
+        submit_date: body.submitDate ? new Date(body.submitDate) : null,
+        exam_date: body.examDate ? new Date(body.examDate) : null,
+        interview_date: body.interviewDate ? new Date(body.interviewDate) : null,
+        application_method: body.applicationMethod,
+        open_grades: body.openGrades,
         notes: body.notes,
+        updatedAt: new Date(),
       },
     });
 
     // Track activity
-    await prisma.applicationActivity.create({
+    await prisma.application_activities.create({
       data: {
-        applicationId: application.id,
-        userId: payload.userId,
-        schoolName: body.schoolName,
-        activityType: 'picked',
-        newStatus: application.status,
+        application_id: application.id,
+        user_id: payload.userId,
+        school_name: body.schoolName,
+        activity_type: 'picked',
+        new_status: application.status,
       },
     });
 
@@ -90,8 +91,8 @@ export default async function applicationsRoutes(fastify: FastifyInstance) {
     const body = applicationSchema.partial().parse(request.body);
 
     // Check ownership
-    const existing = await prisma.application.findFirst({
-      where: { id: params.id, userId: payload.userId },
+    const existing = await prisma.applications.findFirst({
+      where: { id: params.id, user_id: payload.userId },
     });
 
     if (!existing) {
@@ -100,31 +101,34 @@ export default async function applicationsRoutes(fastify: FastifyInstance) {
 
     const oldStatus = existing.status;
     const updateData: any = {
-      ...body,
-      submitDate: body.submitDate ? new Date(body.submitDate) : undefined,
-      examDate: body.examDate ? new Date(body.examDate) : undefined,
-      interviewDate: body.interviewDate ? new Date(body.interviewDate) : undefined,
+      updatedAt: new Date(),
     };
 
-    if (body.status) {
-      updateData.status = toDBStatus(body.status);
-    }
+    if (body.schoolId) updateData.school_id = body.schoolId;
+    if (body.schoolName) updateData.school_name = body.schoolName;
+    if (body.submitDate !== undefined) updateData.submit_date = body.submitDate ? new Date(body.submitDate) : null;
+    if (body.examDate !== undefined) updateData.exam_date = body.examDate ? new Date(body.examDate) : null;
+    if (body.interviewDate !== undefined) updateData.interview_date = body.interviewDate ? new Date(body.interviewDate) : null;
+    if (body.applicationMethod) updateData.application_method = body.applicationMethod;
+    if (body.openGrades) updateData.open_grades = body.openGrades;
+    if (body.notes) updateData.notes = body.notes;
+    if (body.status) updateData.status = toDBStatus(body.status);
 
-    const application = await prisma.application.update({
+    const application = await prisma.applications.update({
       where: { id: params.id },
       data: updateData,
     });
 
     // Track status change
     if (body.status && oldStatus !== toDBStatus(body.status)) {
-      await prisma.applicationActivity.create({
+      await prisma.application_activities.create({
         data: {
-          applicationId: application.id,
-          userId: payload.userId,
-          schoolName: application.schoolName,
-          activityType: 'status_updated',
-          oldStatus: oldStatus,
-          newStatus: application.status,
+          application_id: application.id,
+          user_id: payload.userId,
+          school_name: application.school_name,
+          activity_type: 'status_updated',
+          old_status: oldStatus,
+          new_status: application.status,
         },
       });
     }
@@ -140,15 +144,15 @@ export default async function applicationsRoutes(fastify: FastifyInstance) {
     const payload = request.user as { userId: string };
     const params = z.object({ id: z.string() }).parse(request.params);
 
-    const application = await prisma.application.findFirst({
-      where: { id: params.id, userId: payload.userId },
+    const application = await prisma.applications.findFirst({
+      where: { id: params.id, user_id: payload.userId },
     });
 
     if (!application) {
       return reply.status(404).send({ error: 'Application not found' });
     }
 
-    await prisma.application.delete({ where: { id: params.id } });
+    await prisma.applications.delete({ where: { id: params.id } });
 
     return { message: 'Application deleted' };
   });
@@ -156,8 +160,8 @@ export default async function applicationsRoutes(fastify: FastifyInstance) {
   // Export applications
   fastify.get('/export', { preHandler: requireAuth }, async (request, reply) => {
     const payload = request.user as { userId: string };
-    const applications = await prisma.application.findMany({
-      where: { userId: payload.userId },
+    const applications = await prisma.applications.findMany({
+      where: { user_id: payload.userId },
       orderBy: { updatedAt: 'desc' },
     });
 
