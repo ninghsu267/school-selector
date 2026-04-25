@@ -1,11 +1,449 @@
+import 'dotenv/config';
 import Fastify from 'fastify';
 import cors from '@fastify/cors';
 import cookie from '@fastify/cookie';
 import jwt from '@fastify/jwt';
-import authRoutes from '../src/routes/auth';
-import schoolsRoutes from '../src/routes/schools';
-import applicationsRoutes from '../src/routes/applications';
-import dashboardRoutes from '../src/routes/dashboard';
+import { PrismaClient } from '@prisma/client';
+
+const prisma = new PrismaClient();
+
+// Auth utilities
+import bcrypt from 'bcryptjs';
+
+// Status mapping
+const STATUS_MAPPING: Record<string, string> = {
+  '待提交': 'PENDING_SUBMISSION',
+  '已提交': 'SUBMITTED',
+  '待考试': 'PENDING_EXAM',
+  '已考试': 'EXAM_COMPLETED',
+  '面试中': 'INTERVIEWING',
+  '已录取': 'ACCEPTED',
+  '已拒绝': 'REJECTED',
+  '已退出': 'WITHDRAWN',
+};
+
+const STATUS_MAPPING_REVERSE: Record<string, string> = {
+  'PENDING_SUBMISSION': '待提交',
+  'SUBMITTED': '已提交',
+  'PENDING_EXAM': '待考试',
+  'EXAM_COMPLETED': '已考试',
+  'INTERVIEWING': '面试中',
+  'ACCEPTED': '已录取',
+  'REJECTED': '已拒绝',
+  'WITHDRAWN': '已退出',
+};
+
+function toDBStatus(status: string): string {
+  return STATUS_MAPPING[status] || 'PENDING_SUBMISSION';
+}
+
+function toClientStatus(status: string): string {
+  return STATUS_MAPPING_REVERSE[status] || '待提交';
+}
+
+// Create inline routes
+async function authRoutes(fastify: any) {
+  // Register
+  fastify.post('/register', async (request: any, reply: any) => {
+    const { email, password } = request.body;
+
+    if (!email || !password) {
+      return reply.status(400).send({ error: 'Email and password required' });
+    }
+
+    const existingUser = await prisma.user.findUnique({
+      where: { email: email.toLowerCase() },
+    });
+
+    if (existingUser) {
+      return reply.status(400).send({ error: '该邮箱已被注册' });
+    }
+
+    const passwordHash = await bcrypt.hash(password, 12);
+    const user = await prisma.user.create({
+      data: {
+        email: email.toLowerCase(),
+        passwordHash,
+        role: 'user',
+        isActive: true,
+      },
+    });
+
+    const accessToken = fastify.jwt.sign(
+      { userId: user.id, email: user.email, role: user.role },
+      { expiresIn: '15m' }
+    );
+
+    const refreshToken = fastify.jwt.sign(
+      { userId: user.id, email: user.email, role: user.role },
+      { expiresIn: '7d' }
+    );
+
+    reply.setCookie('refresh_token', refreshToken, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+      path: '/',
+      maxAge: 7 * 24 * 60 * 60,
+    });
+
+    return { accessToken, user: { id: user.id, email: user.email, role: user.role } };
+  });
+
+  // Login
+  fastify.post('/login', async (request: any, reply: any) => {
+    const { email, password } = request.body;
+
+    const user = await prisma.user.findUnique({
+      where: { email: email?.toLowerCase() },
+    });
+
+    if (!user || !user.isActive) {
+      return reply.status(401).send({ error: '邮箱或密码错误' });
+    }
+
+    const isValid = await bcrypt.compare(password, user.passwordHash);
+    if (!isValid) {
+      return reply.status(401).send({ error: '邮箱或密码错误' });
+    }
+
+    await prisma.user.update({
+      where: { id: user.id },
+      data: { lastLoginAt: new Date() },
+    });
+
+    const accessToken = fastify.jwt.sign(
+      { userId: user.id, email: user.email, role: user.role },
+      { expiresIn: '15m' }
+    );
+
+    const refreshToken = fastify.jwt.sign(
+      { userId: user.id, email: user.email, role: user.role },
+      { expiresIn: '7d' }
+    );
+
+    reply.setCookie('refresh_token', refreshToken, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+      path: '/',
+      maxAge: 7 * 24 * 60 * 60,
+    });
+
+    return { accessToken, user: { id: user.id, email: user.email, role: user.role } };
+  });
+
+  // Refresh token
+  fastify.post('/refresh', async (request: any, reply: any) => {
+    const refreshToken = request.cookies.refresh_token;
+
+    if (!refreshToken) {
+      return reply.status(401).send({ error: 'No refresh token' });
+    }
+
+    try {
+      const decoded = await fastify.jwt.verify(refreshToken);
+      const user = await prisma.user.findUnique({ where: { id: (decoded as any).userId } });
+
+      if (!user || !user.isActive) {
+        return reply.status(401).send({ error: 'User not found or inactive' });
+      }
+
+      const accessToken = fastify.jwt.sign(
+        { userId: user.id, email: user.email, role: user.role },
+        { expiresIn: '15m' }
+      );
+
+      return { accessToken };
+    } catch (err) {
+      return reply.status(401).send({ error: 'Invalid refresh token' });
+    }
+  });
+
+  // Get current user
+  fastify.get('/me', async (request: any, reply: any) => {
+    try {
+      await request.jwtVerify();
+      const payload = request.user as { userId: string };
+
+      const user = await prisma.user.findUnique({
+        where: { id: payload.userId },
+        select: { id: true, email: true, role: true, createdAt: true },
+      });
+
+      if (!user) {
+        return reply.status(404).send({ error: 'User not found' });
+      }
+
+      return user;
+    } catch (err) {
+      return reply.status(401).send({ error: 'Unauthorized' });
+    }
+  });
+
+  // Logout
+  fastify.post('/logout', async (request: any, reply: any) => {
+    reply.clearCookie('refresh_token', { path: '/' });
+    return { message: 'Logged out successfully' };
+  });
+}
+
+async function schoolsRoutes(fastify: any) {
+  // Get all schools
+  fastify.get('/', async (request: any, reply: any) => {
+    const schools = await prisma.school.findMany({
+      orderBy: { name: 'asc' },
+    });
+    return schools;
+  });
+
+  // Get school by ID
+  fastify.get('/:id', async (request: any, reply: any) => {
+    const { id } = request.params;
+    const school = await prisma.school.findUnique({
+      where: { id },
+    });
+
+    if (!school) {
+      return reply.status(404).send({ error: 'School not found' });
+    }
+
+    return school;
+  });
+
+  // Bulk import (admin only)
+  fastify.post('/bulk', async (request: any, reply: any) => {
+    try {
+      await request.jwtVerify();
+      const payload = request.user as { role: string };
+      if (payload.role !== 'admin') {
+        return reply.status(403).send({ error: 'Admin access required' });
+      }
+    } catch (err) {
+      return reply.status(401).send({ error: 'Unauthorized' });
+    }
+
+    const schools = request.body;
+    const result = await prisma.school.createMany({
+      data: schools,
+      skipDuplicates: true,
+    });
+
+    return { imported: result.count };
+  });
+}
+
+async function applicationsRoutes(fastify: any) {
+  // Get user's applications
+  fastify.get('/', async (request: any, reply: any) => {
+    try {
+      await request.jwtVerify();
+      const payload = request.user as { userId: string };
+
+      const applications = await prisma.application.findMany({
+        where: { userId: payload.userId },
+        orderBy: { updatedAt: 'desc' },
+      });
+
+      return applications.map((app: any) => ({
+        ...app,
+        status: toClientStatus(app.status),
+      }));
+    } catch (err) {
+      return reply.status(401).send({ error: 'Unauthorized' });
+    }
+  });
+
+  // Create application
+  fastify.post('/', async (request: any, reply: any) => {
+    try {
+      await request.jwtVerify();
+      const payload = request.user as { userId: string };
+      const body = request.body;
+
+      const existing = await prisma.application.findUnique({
+        where: {
+          userId_schoolId: {
+            userId: payload.userId,
+            schoolId: body.schoolId,
+          },
+        },
+      });
+
+      if (existing) {
+        return reply.status(400).send({ error: 'Application already exists' });
+      }
+
+      const application = await prisma.application.create({
+        data: {
+          userId: payload.userId,
+          schoolId: body.schoolId,
+          schoolName: body.schoolName,
+          status: toDBStatus(body.status || '待提交'),
+          submitDate: body.submitDate ? new Date(body.submitDate) : null,
+          examDate: body.examDate ? new Date(body.examDate) : null,
+          interviewDate: body.interviewDate ? new Date(body.interviewDate) : null,
+          applicationMethod: body.applicationMethod,
+          openGrades: body.openGrades,
+          notes: body.notes,
+        },
+      });
+
+      await prisma.applicationActivity.create({
+        data: {
+          applicationId: application.id,
+          userId: payload.userId,
+          schoolName: body.schoolName,
+          activityType: 'picked',
+          newStatus: application.status,
+        },
+      });
+
+      return {
+        ...application,
+        status: toClientStatus(application.status),
+      };
+    } catch (err) {
+      return reply.status(401).send({ error: 'Unauthorized' });
+    }
+  });
+
+  // Update application
+  fastify.put('/:id', async (request: any, reply: any) => {
+    try {
+      await request.jwtVerify();
+      const payload = request.user as { userId: string };
+      const { id } = request.params;
+      const body = request.body;
+
+      const existing = await prisma.application.findFirst({
+        where: { id, userId: payload.userId },
+      });
+
+      if (!existing) {
+        return reply.status(404).send({ error: 'Application not found' });
+      }
+
+      const oldStatus = existing.status;
+      const updateData: any = {
+        ...body,
+        submitDate: body.submitDate ? new Date(body.submitDate) : undefined,
+        examDate: body.examDate ? new Date(body.examDate) : undefined,
+        interviewDate: body.interviewDate ? new Date(body.interviewDate) : undefined,
+      };
+
+      if (body.status) {
+        updateData.status = toDBStatus(body.status);
+      }
+
+      const application = await prisma.application.update({
+        where: { id },
+        data: updateData,
+      });
+
+      if (body.status && oldStatus !== toDBStatus(body.status)) {
+        await prisma.applicationActivity.create({
+          data: {
+            applicationId: application.id,
+            userId: payload.userId,
+            schoolName: application.schoolName,
+            activityType: 'status_updated',
+            oldStatus: oldStatus,
+            newStatus: application.status,
+          },
+        });
+      }
+
+      return {
+        ...application,
+        status: toClientStatus(application.status),
+      };
+    } catch (err) {
+      return reply.status(401).send({ error: 'Unauthorized' });
+    }
+  });
+
+  // Delete application
+  fastify.delete('/:id', async (request: any, reply: any) => {
+    try {
+      await request.jwtVerify();
+      const payload = request.user as { userId: string };
+      const { id } = request.params;
+
+      const application = await prisma.application.findFirst({
+        where: { id, userId: payload.userId },
+      });
+
+      if (!application) {
+        return reply.status(404).send({ error: 'Application not found' });
+      }
+
+      await prisma.application.delete({ where: { id } });
+
+      return { message: 'Application deleted' };
+    } catch (err) {
+      return reply.status(401).send({ error: 'Unauthorized' });
+    }
+  });
+}
+
+async function dashboardRoutes(fastify: any) {
+  // Get dashboard stats
+  fastify.get('/stats', async (request: any, reply: any) => {
+    try {
+      await request.jwtVerify();
+      const payload = request.user as { userId: string };
+
+      const applications = await prisma.application.findMany({
+        where: { userId: payload.userId },
+      });
+
+      const statusBreakdown: Record<string, number> = {
+        '待提交': 0,
+        '已提交': 0,
+        '待考试': 0,
+        '已考试': 0,
+        '面试中': 0,
+        '已录取': 0,
+        '已拒绝': 0,
+        '已退出': 0,
+      };
+
+      let pendingSubmission = 0;
+      let upcomingEvents = 0;
+      const now = new Date();
+      const weekFromNow = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
+
+      for (const app of applications) {
+        const clientStatus = toClientStatus(app.status);
+        statusBreakdown[clientStatus]++;
+
+        if (clientStatus === '待提交') {
+          pendingSubmission++;
+        }
+
+        if (app.examDate && app.examDate >= now && app.examDate <= weekFromNow) {
+          upcomingEvents++;
+        }
+        if (app.interviewDate && app.interviewDate >= now && app.interviewDate <= weekFromNow) {
+          upcomingEvents++;
+        }
+      }
+
+      const completed = statusBreakdown['已录取'] + statusBreakdown['已拒绝'] + statusBreakdown['已退出'];
+
+      return {
+        totalTracked: applications.length,
+        pendingSubmission,
+        upcomingEvents,
+        completed,
+        statusBreakdown,
+      };
+    } catch (err) {
+      return reply.status(401).send({ error: 'Unauthorized' });
+    }
+  });
+}
 
 const fastify = Fastify({
   logger: {

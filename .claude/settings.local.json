@@ -25,7 +25,13 @@
       "Bash(npm init *)",
       "Bash(npm install *)",
       "Bash(docker compose *)",
-      "Bash(npx prisma *)"
+      "Bash(npx prisma *)",
+      "Bash(brew install *)",
+      "Bash(vercel --prod --yes)",
+      "Bash(openssl rand *)",
+      "Bash(echo \"JWT_SECRET=$\\(openssl rand -base64 32\\)\")",
+      "Bash(echo \"JWT_REFRESH_SECRET=$\\(openssl rand -base64 32\\)\")",
+      "Bash(chmod +x *)"
     ]
   }
 }
