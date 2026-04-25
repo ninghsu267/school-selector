@@ -449,9 +449,7 @@ async function dashboardRoutes(fastify: any) {
 }
 
 const fastify = Fastify({
-  logger: {
-    level: process.env.NODE_ENV === 'production' ? 'info' : 'debug',
-  },
+  logger: false, // Disable logger for Vercel serverless
 });
 
 // Register plugins
@@ -479,7 +477,10 @@ fastify.register(schoolsRoutes, { prefix: '/api/schools' });
 fastify.register(applicationsRoutes, { prefix: '/api/applications' });
 fastify.register(dashboardRoutes, { prefix: '/api/dashboard' });
 
+// Initialize Fastify app once at module load
+const readyPromise = fastify.ready();
+
 export default async function handler(req: any, res: any) {
-  await fastify.ready();
+  await readyPromise;
   fastify.server.emit('request', req, res);
 }
