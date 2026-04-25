@@ -1,0 +1,126 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  admin
+  user
+}
+
+enum ApplicationStatus {
+  PENDING_SUBMISSION
+  SUBMITTED
+  PENDING_EXAM
+  EXAM_COMPLETED
+  INTERVIEWING
+  ACCEPTED
+  REJECTED
+  WITHDRAWN
+}
+
+enum ActivityType {
+  picked
+  status_updated
+}
+
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  passwordHash String
+  role         UserRole @default(user)
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  lastLoginAt  DateTime?
+
+  applications  Application[]
+  activities    ApplicationActivity[]
+
+  @@map("users")
+}
+
+model School {
+  id              String   @id
+  name            String
+  type            String?
+  band            String?
+  tuition         String?
+  language        String?
+  district        String?
+  gender          String?
+  instructionMode String?  @map("instruction_mode")
+  address         String?
+  phone           String?
+  email           String?
+  website         String?
+  openStatus      String?  @map("open_status")
+  transferTime    String?  @map("transfer_time")
+  description     String?
+  languagePolicy  String?  @map("language_policy")
+  philosophy      String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  applications Application[]
+
+  @@index([name])
+  @@index([band])
+  @@index([district])
+  @@index([type])
+  @@index([language])
+  @@index([gender])
+  @@map("schools")
+}
+
+model Application {
+  id                String            @id @default(uuid())
+  userId            String            @map("user_id")
+  schoolId          String            @map("school_id")
+  schoolName        String            @map("school_name")
+  status            ApplicationStatus @default(PENDING_SUBMISSION)
+  submitDate        DateTime?         @map("submit_date")
+  examDate          DateTime?         @map("exam_date")
+  interviewDate     DateTime?         @map("interview_date")
+  applicationMethod String?           @map("application_method")
+  openGrades        String?           @map("open_grades")
+  notes             String?
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+
+  user      User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  school    School                 @relation(fields: [schoolId], references: [id])
+  activities ApplicationActivity[]
+
+  @@unique([userId, schoolId])
+  @@index([userId])
+  @@index([schoolId])
+  @@index([status])
+  @@index([updatedAt])
+  @@index([examDate])
+  @@index([interviewDate])
+  @@map("applications")
+}
+
+model ApplicationActivity {
+  id            String          @id @default(uuid())
+  applicationId String          @map("application_id")
+  userId        String          @map("user_id")
+  schoolName    String          @map("school_name")
+  activityType  ActivityType    @map("activity_type")
+  oldStatus     ApplicationStatus? @map("old_status")
+  newStatus     ApplicationStatus? @map("new_status")
+  timestamp     DateTime        @default(now())
+
+  application Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([applicationId])
+  @@index([timestamp])
+  @@map("application_activities")
+}

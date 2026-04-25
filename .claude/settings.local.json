@@ -31,7 +31,16 @@
       "Bash(openssl rand *)",
       "Bash(echo \"JWT_SECRET=$\\(openssl rand -base64 32\\)\")",
       "Bash(echo \"JWT_REFRESH_SECRET=$\\(openssl rand -base64 32\\)\")",
-      "Bash(chmod +x *)"
+      "Bash(chmod +x *)",
+      "Bash(psql *)",
+      "Bash(vercel env *)",
+      "Bash(curl -s https://backend-bay-two-65.vercel.app/health)",
+      "Bash(jq)",
+      "Bash(curl -s -X POST https://backend-bay-two-65.vercel.app/api/auth/login -H \"Content-Type: application/json\" -d '{\"email\":\"ninghsu267@qq.com\",\"password\":\"imissMarcus1222!\"}')",
+      "Bash(curl *)",
+      "Bash(vercel logs *)",
+      "Bash(mkdir -p prisma)",
+      "Bash(cp ../prisma/schema.prisma prisma/)"
     ]
   }
 }

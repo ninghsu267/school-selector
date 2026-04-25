@@ -30,7 +30,7 @@ async function main() {
   }
 
   // Import schools from JSON
-  const schoolsPath = path.join(__dirname, '../../../src/data/schools.json');
+  const schoolsPath = '/Users/cipher/Documents/02 Personal/冬冬转校/school-selector/public/data/schools.json';
   if (fs.existsSync(schoolsPath)) {
     const schoolsData = JSON.parse(fs.readFileSync(schoolsPath, 'utf-8'));
 
