@@ -37,17 +37,11 @@ export interface JWTPayload {
   role: string;
 }
 
-declare module 'fastify' {
-  interface FastifyRequest {
-    user?: JWTPayload;
-  }
-}
-
 export async function authenticate(request: FastifyRequest): Promise<JWTPayload> {
   try {
     await request.jwtVerify();
-    return request.user as JWTPayload;
+    return (request as any).user as JWTPayload;
   } catch (err) {
-    throw request.unauthorized('Invalid token');
+    throw new Error('Invalid token');
   }
 }
