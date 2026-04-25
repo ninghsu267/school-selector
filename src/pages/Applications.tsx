@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import StatusTabs from '../components/applications/StatusTabs';
 import ApplicationCard from '../components/applications/ApplicationCard';
 import ApplicationEdit from '../components/applications/ApplicationEdit';
-import { getApplicationsByUser, updateApplication, deleteApplication, initializeDatabase, type ApplicationWithUser } from '../../lib/db-new';
+import { getApplicationsByUser, updateApplication, deleteApplication, type ApplicationWithUser } from '../lib/api-data';
 import { APPLICATION_STATUSES } from '../lib/utils';
 import { useAuth } from '../contexts/AuthContext';
 
@@ -13,10 +13,9 @@ export default function Applications() {
   const [activeStatus, setActiveStatus] = useState('');
   const [editingApp, setEditingApp] = useState<ApplicationWithUser | null>(null);
 
-  // Load applications from IndexedDB
+  // Load applications from API
   const loadApplications = async () => {
     if (!user) return;
-    await initializeDatabase();
     const apps = await getApplicationsByUser(user.id);
     // Sort by updatedAt descending
     setApplications(apps.sort((a, b) => b.updatedAt - a.updatedAt));

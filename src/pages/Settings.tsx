@@ -1,4 +1,4 @@
-import { clearAllData, getAllSchools, getApplicationsByUser } from '../../lib/db-new';
+import { clearAllData, getAllSchools, getApplicationsByUser } from '../lib/api-data';
 import { Button, Space, message, Card, Typography, Alert } from 'antd';
 import { DownloadOutlined, DeleteOutlined } from '@ant-design/icons';
 import { useAuth } from '../contexts/AuthContext';
@@ -95,7 +95,7 @@ export default function Settings() {
 
       <Card title="资料储存 Storage" style={{ marginBottom: 16 }}>
         <Text type="secondary">
-          所有资料储存于浏览器的 IndexedDB 中。资料仅存在于本机，不会上传至云端。清除浏览器资料将会删除所有记录。
+          所有资料储存于云端数据库中。支持多设备同步，数据安全可靠。
         </Text>
       </Card>
 

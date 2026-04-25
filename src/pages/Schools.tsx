@@ -9,11 +9,10 @@ import {
   addApplication,
   getApplicationBySchoolId,
   getApplicationsByUser,
-  initializeDatabase,
   type ApplicationWithUser,
-} from '../../lib/db-new';
+} from '../lib/api-data';
 import type { School } from '../types';
-import { generateId } from '../../lib/db-new';
+import { generateId } from '../lib/api-data';
 import { useNavigate } from 'react-router-dom';
 import { Button } from 'antd';
 import { ReloadOutlined } from '@ant-design/icons';
@@ -55,7 +54,6 @@ export default function Schools() {
   useEffect(() => {
     async function loadTrackedSchools() {
       if (!user) return;
-      await initializeDatabase();
       const apps = await getApplicationsByUser(user.id);
       setTrackedSchoolIds(apps.map(app => app.schoolId));
     }
@@ -82,7 +80,6 @@ export default function Schools() {
   useEffect(() => {
     async function loadSchools() {
       setLoading(true);
-      await initializeDatabase();
 
       if (filters.search || filters.band.length > 0 || filters.type ||
           filters.language || filters.district || filters.gender || filters.openStatus) {
@@ -99,7 +96,6 @@ export default function Schools() {
 
   const handleRefreshSchools = async () => {
     setLoading(true);
-    await initializeDatabase();
     const all = await getAllSchools();
     setSchools(all);
     setLoading(false);

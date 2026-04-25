@@ -44,7 +44,10 @@
       "Bash(vercel *)",
       "Bash(npx tsc *)",
       "Bash(nslookup backend-bay-two-65.vercel.app)",
-      "Bash(pnpm add *)"
+      "Bash(pnpm add *)",
+      "Bash(docker --version)",
+      "Bash(nc -zv db.lqkmfanfuhtukbbqwifr.supabase.co 5432)",
+      "Bash(PGPASSWORD='imissMarcus1222!' psql -h db.lqkmfanfuhtukbbqwifr.supabase.co -U postgres -d postgres -c \"SELECT 1\")"
     ]
   }
 }

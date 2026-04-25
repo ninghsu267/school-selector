@@ -7,11 +7,10 @@ import {
   getDashboardStats,
   getApplicationsByUser,
   getAllSchools,
-  initializeDatabase,
   updateApplication,
   deleteApplication,
   type ApplicationWithUser,
-} from '../../lib/db-new';
+} from '../lib/api-data';
 import { useAuth } from '../contexts/AuthContext';
 import type { School } from '../types';
 import ApplicationTable from '../components/applications/ApplicationTable';
@@ -69,8 +68,6 @@ export default function Dashboard() {
     }
 
     try {
-      await initializeDatabase();
-
       const [statsData, apps, schools] = await Promise.all([
         getDashboardStats(user.id),
         getApplicationsByUser(user.id),

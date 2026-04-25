@@ -1,11 +1,34 @@
 import { test, expect } from '@playwright/test';
 
+// Login helper function
+async function login(page: import('@playwright/test').Page) {
+  await page.goto('http://localhost:5173/login');
+  await page.waitForLoadState('networkidle');
+
+  // Fill in login form (Ant Design inputs)
+  const emailInput = page.locator('input[placeholder="邮箱"]');
+  const passwordInput = page.locator('input[placeholder="密码"]');
+
+  await emailInput.fill('ninghsu267@qq.com');
+  await passwordInput.fill('imissMarcus1222!');
+
+  // Click login button (text has space: "登 录")
+  await page.click('button:has-text("登")');
+
+  // Wait for redirect to dashboard
+  await page.waitForURL('**/dashboard', { timeout: 10000 });
+}
+
 test('school selector loads successfully', async ({ page }) => {
-  // Navigate to the app
-  await page.goto('http://localhost:5173/');
+  // Login first
+  await login(page);
 
   // Wait for the page to load
   await page.waitForLoadState('networkidle');
+
+  // Wait for h1 to appear
+  const heading = page.locator('h1').first();
+  await heading.waitFor({ timeout: 10000 });
 
   // Check for any heading (app is loading)
   const headings = page.locator('h1');
@@ -37,8 +60,8 @@ test('school selector loads successfully', async ({ page }) => {
 });
 
 test('添加 button is always visible when scrolling the applications table', async ({ page }) => {
-  // Navigate to the app
-  await page.goto('http://localhost:5173/');
+  // Login first
+  await login(page);
 
   // Wait for the page to load
   await page.waitForLoadState('networkidle');
