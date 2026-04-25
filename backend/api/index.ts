@@ -54,7 +54,7 @@ async function authRoutes(fastify: any) {
       return reply.status(400).send({ error: 'Email and password required' });
     }
 
-    const existingUser = await prisma.user.findUnique({
+    const existingUser = await prisma.users.findUnique({
       where: { email: email.toLowerCase() },
     });
 
@@ -63,12 +63,13 @@ async function authRoutes(fastify: any) {
     }
 
     const passwordHash = await bcrypt.hash(password, 12);
-    const user = await prisma.user.create({
+    const user = await prisma.users.create({
       data: {
         email: email.toLowerCase(),
         passwordHash,
         role: 'user',
         isActive: true,
+        updatedAt: new Date(),
       },
     });
 
@@ -97,7 +98,7 @@ async function authRoutes(fastify: any) {
   fastify.post('/login', async (request: any, reply: any) => {
     const { email, password } = request.body;
 
-    const user = await prisma.user.findUnique({
+    const user = await prisma.users.findUnique({
       where: { email: email?.toLowerCase() },
     });
 
@@ -110,7 +111,7 @@ async function authRoutes(fastify: any) {
       return reply.status(401).send({ error: '邮箱或密码错误' });
     }
 
-    await prisma.user.update({
+    await prisma.users.update({
       where: { id: user.id },
       data: { lastLoginAt: new Date() },
     });
@@ -146,7 +147,7 @@ async function authRoutes(fastify: any) {
 
     try {
       const decoded = await fastify.jwt.verify(refreshToken);
-      const user = await prisma.user.findUnique({ where: { id: (decoded as any).userId } });
+      const user = await prisma.users.findUnique({ where: { id: (decoded as any).userId } });
 
       if (!user || !user.isActive) {
         return reply.status(401).send({ error: 'User not found or inactive' });
@@ -169,7 +170,7 @@ async function authRoutes(fastify: any) {
       await request.jwtVerify();
       const payload = request.user as { userId: string };
 
-      const user = await prisma.user.findUnique({
+      const user = await prisma.users.findUnique({
         where: { id: payload.userId },
         select: { id: true, email: true, role: true, createdAt: true },
       });
@@ -194,7 +195,7 @@ async function authRoutes(fastify: any) {
 async function schoolsRoutes(fastify: any) {
   // Get all schools
   fastify.get('/', async (request: any, reply: any) => {
-    const schools = await prisma.school.findMany({
+    const schools = await prisma.schools.findMany({
       orderBy: { name: 'asc' },
     });
     return schools;
@@ -203,7 +204,7 @@ async function schoolsRoutes(fastify: any) {
   // Get school by ID
   fastify.get('/:id', async (request: any, reply: any) => {
     const { id } = request.params;
-    const school = await prisma.school.findUnique({
+    const school = await prisma.schools.findUnique({
       where: { id },
     });
 
@@ -226,8 +227,9 @@ async function schoolsRoutes(fastify: any) {
       return reply.status(401).send({ error: 'Unauthorized' });
     }
 
-    const schools = request.body;
-    const result = await prisma.school.createMany({
+    const schoolsInput = request.body;
+    const schools = schoolsInput.map((s: any) => ({ ...s, updatedAt: new Date() }));
+    const result = await prisma.schools.createMany({
       data: schools,
       skipDuplicates: true,
     });
@@ -243,8 +245,8 @@ async function applicationsRoutes(fastify: any) {
       await request.jwtVerify();
       const payload = request.user as { userId: string };
 
-      const applications = await prisma.application.findMany({
-        where: { userId: payload.userId },
+      const applications = await prisma.applications.findMany({
+        where: { user_id: payload.userId },
         orderBy: { updatedAt: 'desc' },
       });
 
@@ -264,11 +266,11 @@ async function applicationsRoutes(fastify: any) {
       const payload = request.user as { userId: string };
       const body = request.body;
 
-      const existing = await prisma.application.findUnique({
+      const existing = await prisma.applications.findUnique({
         where: {
-          userId_schoolId: {
-            userId: payload.userId,
-            schoolId: body.schoolId,
+          user_id_school_id: {
+            user_id: payload.userId,
+            school_id: body.schoolId,
           },
         },
       });
@@ -277,28 +279,28 @@ async function applicationsRoutes(fastify: any) {
         return reply.status(400).send({ error: 'Application already exists' });
       }
 
-      const application = await prisma.application.create({
+      const application = await prisma.applications.create({
         data: {
-          userId: payload.userId,
-          schoolId: body.schoolId,
-          schoolName: body.schoolName,
+          user_id: payload.userId,
+          school_id: body.schoolId,
+          school_name: body.schoolName,
           status: toDBStatus(body.status || '待提交'),
-          submitDate: body.submitDate ? new Date(body.submitDate) : null,
-          examDate: body.examDate ? new Date(body.examDate) : null,
-          interviewDate: body.interviewDate ? new Date(body.interviewDate) : null,
-          applicationMethod: body.applicationMethod,
-          openGrades: body.openGrades,
+          submit_date: body.submitDate ? new Date(body.submitDate) : null,
+          exam_date: body.examDate ? new Date(body.examDate) : null,
+          interview_date: body.interviewDate ? new Date(body.interviewDate) : null,
+          application_method: body.applicationMethod,
+          open_grades: body.openGrades,
           notes: body.notes,
         },
       });
 
-      await prisma.applicationActivity.create({
+      await prisma.application_activities.create({
         data: {
-          applicationId: application.id,
-          userId: payload.userId,
-          schoolName: body.schoolName,
-          activityType: 'picked',
-          newStatus: application.status,
+          application_id: application.id,
+          user_id: payload.userId,
+          school_name: body.schoolName,
+          activity_type: 'picked',
+          new_status: application.status,
         },
       });
 
@@ -319,8 +321,8 @@ async function applicationsRoutes(fastify: any) {
       const { id } = request.params;
       const body = request.body;
 
-      const existing = await prisma.application.findFirst({
-        where: { id, userId: payload.userId },
+      const existing = await prisma.applications.findFirst({
+        where: { id, user_id: payload.userId },
       });
 
       if (!existing) {
@@ -328,31 +330,32 @@ async function applicationsRoutes(fastify: any) {
       }
 
       const oldStatus = existing.status;
-      const updateData: any = {
-        ...body,
-        submitDate: body.submitDate ? new Date(body.submitDate) : undefined,
-        examDate: body.examDate ? new Date(body.examDate) : undefined,
-        interviewDate: body.interviewDate ? new Date(body.interviewDate) : undefined,
-      };
+      const updateData: any = {};
 
-      if (body.status) {
-        updateData.status = toDBStatus(body.status);
-      }
+      if (body.schoolId) updateData.school_id = body.schoolId;
+      if (body.schoolName) updateData.school_name = body.schoolName;
+      if (body.submitDate !== undefined) updateData.submit_date = body.submitDate ? new Date(body.submitDate) : null;
+      if (body.examDate !== undefined) updateData.exam_date = body.examDate ? new Date(body.examDate) : null;
+      if (body.interviewDate !== undefined) updateData.interview_date = body.interviewDate ? new Date(body.interviewDate) : null;
+      if (body.applicationMethod) updateData.application_method = body.applicationMethod;
+      if (body.openGrades) updateData.open_grades = body.openGrades;
+      if (body.notes) updateData.notes = body.notes;
+      if (body.status) updateData.status = toDBStatus(body.status);
 
-      const application = await prisma.application.update({
+      const application = await prisma.applications.update({
         where: { id },
         data: updateData,
       });
 
       if (body.status && oldStatus !== toDBStatus(body.status)) {
-        await prisma.applicationActivity.create({
+        await prisma.application_activities.create({
           data: {
-            applicationId: application.id,
-            userId: payload.userId,
-            schoolName: application.schoolName,
-            activityType: 'status_updated',
-            oldStatus: oldStatus,
-            newStatus: application.status,
+            application_id: application.id,
+            user_id: payload.userId,
+            school_name: application.school_name,
+            activity_type: 'status_updated',
+            old_status: oldStatus,
+            new_status: application.status,
           },
         });
       }
@@ -373,15 +376,15 @@ async function applicationsRoutes(fastify: any) {
       const payload = request.user as { userId: string };
       const { id } = request.params;
 
-      const application = await prisma.application.findFirst({
-        where: { id, userId: payload.userId },
+      const application = await prisma.applications.findFirst({
+        where: { id, user_id: payload.userId },
       });
 
       if (!application) {
         return reply.status(404).send({ error: 'Application not found' });
       }
 
-      await prisma.application.delete({ where: { id } });
+      await prisma.applications.delete({ where: { id } });
 
       return { message: 'Application deleted' };
     } catch (err) {
@@ -397,8 +400,8 @@ async function dashboardRoutes(fastify: any) {
       await request.jwtVerify();
       const payload = request.user as { userId: string };
 
-      const applications = await prisma.application.findMany({
-        where: { userId: payload.userId },
+      const applications = await prisma.applications.findMany({
+        where: { user_id: payload.userId },
       });
 
       const statusBreakdown: Record<string, number> = {
@@ -425,10 +428,10 @@ async function dashboardRoutes(fastify: any) {
           pendingSubmission++;
         }
 
-        if (app.examDate && app.examDate >= now && app.examDate <= weekFromNow) {
+        if (app.exam_date && app.exam_date >= now && app.exam_date <= weekFromNow) {
           upcomingEvents++;
         }
-        if (app.interviewDate && app.interviewDate >= now && app.interviewDate <= weekFromNow) {
+        if (app.interview_date && app.interview_date >= now && app.interview_date <= weekFromNow) {
           upcomingEvents++;
         }
       }
@@ -461,7 +464,7 @@ async function getApp() {
 
   // Register plugins
   await app.register(cors, {
-    origin: process.env.FRONTEND_URL || 'https://school-selector.vercel.app',
+    origin: process.env.FRONTEND_URL || 'https://school-selector-five.vercel.app',
     credentials: true,
   });
 
