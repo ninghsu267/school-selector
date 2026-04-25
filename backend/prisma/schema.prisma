@@ -8,7 +8,7 @@ datasource db {
 }
 
 model application_activities {
-  id             String             @id
+  id             String             @id @default(uuid())
   application_id String
   user_id        String
   school_name    String
@@ -22,10 +22,11 @@ model application_activities {
   @@index([application_id])
   @@index([timestamp])
   @@index([user_id])
+  @@map("application_activities")
 }
 
 model applications {
-  id                     String                   @id
+  id                     String                   @id @default(uuid())
   user_id                String
   school_id              String
   school_name            String
@@ -37,7 +38,7 @@ model applications {
   open_grades            String?
   notes                  String?
   createdAt              DateTime                 @default(now())
-  updatedAt              DateTime
+  updatedAt              DateTime                 @updatedAt
   application_activities application_activities[]
   schools                schools                  @relation(fields: [school_id], references: [id])
   users                  users                    @relation(fields: [user_id], references: [id], onDelete: Cascade)
@@ -49,6 +50,7 @@ model applications {
   @@index([status])
   @@index([updatedAt])
   @@index([user_id])
+  @@map("applications")
 }
 
 model schools {
@@ -71,7 +73,7 @@ model schools {
   language_policy  String?
   philosophy       String?
   createdAt        DateTime       @default(now())
-  updatedAt        DateTime
+  updatedAt        DateTime       @updatedAt
   applications     applications[]
 
   @@index([band])
@@ -80,19 +82,22 @@ model schools {
   @@index([language])
   @@index([name])
   @@index([type])
+  @@map("schools")
 }
 
 model users {
-  id                     String                   @id
+  id                     String                   @id @default(uuid())
   email                  String                   @unique
   passwordHash           String
   role                   UserRole                 @default(user)
   isActive               Boolean                  @default(true)
   createdAt              DateTime                 @default(now())
-  updatedAt              DateTime
+  updatedAt              DateTime                 @updatedAt
   lastLoginAt            DateTime?
   application_activities application_activities[]
   applications           applications[]
+
+  @@map("users")
 }
 
 enum ActivityType {

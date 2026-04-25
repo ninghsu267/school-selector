@@ -49,8 +49,13 @@ export default async function schoolsRoutes(fastify: FastifyInstance) {
       philosophy: z.string().optional(),
     })).parse(request.body);
 
+    const schools = body.map(school => ({
+      ...school,
+      updatedAt: new Date(),
+    }));
+
     const result = await prisma.schools.createMany({
-      data: body,
+      data: schools,
       skipDuplicates: true,
     });
 

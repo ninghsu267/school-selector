@@ -41,6 +41,7 @@ export default async function authRoutes(fastify: FastifyInstance) {
         passwordHash,
         role: 'user',
         isActive: true,
+        updatedAt: new Date(),
       },
     });
 

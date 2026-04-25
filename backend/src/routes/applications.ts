@@ -63,7 +63,6 @@ export default async function applicationsRoutes(fastify: FastifyInstance) {
         application_method: body.applicationMethod,
         open_grades: body.openGrades,
         notes: body.notes,
-        updatedAt: new Date(),
       },
     });
 
@@ -100,9 +99,7 @@ export default async function applicationsRoutes(fastify: FastifyInstance) {
     }
 
     const oldStatus = existing.status;
-    const updateData: any = {
-      updatedAt: new Date(),
-    };
+    const updateData: any = {};
 
     if (body.schoolId) updateData.school_id = body.schoolId;
     if (body.schoolName) updateData.school_name = body.schoolName;
