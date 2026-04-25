@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import { createProxyServer } from 'http-proxy';
 import Fastify from 'fastify';
 import cors from '@fastify/cors';
 import cookie from '@fastify/cookie';
@@ -448,39 +449,55 @@ async function dashboardRoutes(fastify: any) {
   });
 }
 
-const fastify = Fastify({
-  logger: false, // Disable logger for Vercel serverless
-});
+// Create Fastify app
+let app: any = null;
+let appReady = false;
 
-// Register plugins
-fastify.register(cors, {
-  origin: process.env.FRONTEND_URL || 'https://school-selector.vercel.app',
-  credentials: true,
-});
+async function getApp() {
+  if (app && appReady) return app;
 
-fastify.register(cookie);
+  app = Fastify({
+    logger: false,
+  });
 
-fastify.register(jwt, {
-  secret: process.env.JWT_SECRET || 'secret',
-  cookie: {
-    cookieName: 'refresh_token',
-    signed: false,
-  },
-});
+  // Register plugins
+  await app.register(cors, {
+    origin: process.env.FRONTEND_URL || 'https://school-selector.vercel.app',
+    credentials: true,
+  });
 
-// Health check
-fastify.get('/health', async () => ({ status: 'ok', timestamp: new Date().toISOString() }));
+  await app.register(cookie);
 
-// Register routes
-fastify.register(authRoutes, { prefix: '/api/auth' });
-fastify.register(schoolsRoutes, { prefix: '/api/schools' });
-fastify.register(applicationsRoutes, { prefix: '/api/applications' });
-fastify.register(dashboardRoutes, { prefix: '/api/dashboard' });
+  await app.register(jwt, {
+    secret: process.env.JWT_SECRET || 'secret',
+    cookie: {
+      cookieName: 'refresh_token',
+      signed: false,
+    },
+  });
 
-// Initialize Fastify app once at module load
-const readyPromise = fastify.ready();
+  // Health check
+  app.get('/health', async () => ({ status: 'ok', timestamp: new Date().toISOString() }));
 
+  // Register routes
+  await app.register(authRoutes, { prefix: '/api/auth' });
+  await app.register(schoolsRoutes, { prefix: '/api/schools' });
+  await app.register(applicationsRoutes, { prefix: '/api/applications' });
+  await app.register(dashboardRoutes, { prefix: '/api/dashboard' });
+
+  await app.ready();
+  appReady = true;
+
+  return app;
+}
+
+// For Vercel serverless
 export default async function handler(req: any, res: any) {
-  await readyPromise;
-  fastify.server.emit('request', req, res);
+  try {
+    const fastify = await getApp();
+    fastify.server.emit('request', req, res);
+  } catch (error: any) {
+    console.error('Handler error:', error);
+    res.status(500).json({ error: 'Internal server error', message: error.message });
+  }
 }

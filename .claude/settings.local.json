@@ -42,7 +42,8 @@
       "Bash(mkdir -p prisma)",
       "Bash(cp ../prisma/schema.prisma prisma/)",
       "Bash(vercel *)",
-      "Bash(npx tsc *)"
+      "Bash(npx tsc *)",
+      "Bash(nslookup backend-bay-two-65.vercel.app)"
     ]
   }
 }
