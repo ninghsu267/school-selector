@@ -15,42 +15,30 @@
 - **Schema**: All tables created (users, schools, applications, application_activities)
 - **Seed**: 479 schools + admin user seeded
 
-### 3. Vercel Deployment
-- **Backend URL**: https://backend-bay-two-65.vercel.app
+### 3. Vercel Deployment (Unified)
+- **Project**: school-selector (monorepo with Vercel Services)
+- **Frontend URL**: https://school-selector-five.vercel.app
+- **Backend Path**: /_/backend (served from same deployment)
 - **Environment Variables**: All set (DATABASE_URL, JWT_SECRET, etc.)
 - **Build**: Successful with Node 20.x
-- **Status**: Deployed but needs testing
+- **Status**: Deployed and ready
 
 ### 4. Frontend Integration
 - **API Client**: Created (src/lib/api-client.ts)
 - **AuthContext**: Updated to use API endpoints
-- **Environment**: .env file created
+- **Environment**: Configured for production
 
-## 🔄 In Progress
+## 🎯 Success Criteria
 
-### Backend API Testing
-The deployed API at https://backend-bay-two-65.vercel.app is timing out on requests.
-This is likely due to:
-1. Cold start (serverless function needs warm-up)
-2. Database connection pooling issue
-3. Prisma Client not properly bundled
-
-## 📋 Next Steps
-
-1. **Debug Backend API**
-   - Check Vercel function logs
-   - Test with direct database connection
-   - Verify Prisma Client initialization
-
-2. **Deploy Frontend**
-   - Update VITE_API_URL to backend URL
-   - Deploy to Vercel
-   - Test login flow
-
-3. **Verify End-to-End**
-   - Test login with admin credentials
-   - Test school listing
-   - Test application CRUD
+- [x] PostgreSQL database created
+- [x] Backend API implemented
+- [x] Database seeded with schools
+- [x] Environment variables configured
+- [x] Backend deployed to Vercel
+- [x] Frontend deployed to Vercel
+- [x] API accessible at /_/backend path
+- [ ] Login flow verified
+- [ ] CRUD operations verified
 
 ## 🔑 Credentials
 
@@ -65,8 +53,9 @@ This is likely due to:
 - **User**: postgres
 
 ### Vercel
-- **Project**: ninghsu267-2611s-projects/backend
-- **URL**: https://backend-bay-two-65.vercel.app
+- **Project**: ninghsu267-2611s-projects/school-selector
+- **Frontend URL**: https://school-selector-five.vercel.app
+- **Backend Path**: /_/backend
 
 ## 📁 Project Structure
 
@@ -88,6 +77,7 @@ school-selector/
 │   │   └── api-client.ts     # Frontend API client
 │   └── contexts/
 │       └── AuthContext.tsx   # Updated for API auth
+├── vercel.json               # Vercel Services config
 └── .env                      # Frontend env
 ```
 
@@ -97,14 +87,11 @@ school-selector/
 # Test database connection
 psql "postgresql://postgres:imissMarcus1222!@db.lqkmfanfuhtukbbqwifr.supabase.co:5432/postgres" -c "SELECT COUNT(*) FROM schools;"
 
-# Deploy backend
-cd backend && vercel --prod
-
-# Deploy frontend
+# Deploy (deploys both frontend and backend)
 vercel --prod
 
 # Check logs
-vercel logs https://backend-bay-two-65.vercel.app
+vercel logs https://school-selector-five.vercel.app
 ```
 
 ## 📊 Database Stats
@@ -113,16 +100,4 @@ vercel logs https://backend-bay-two-65.vercel.app
 - **Users**: 1 (admin)
 - **Applications**: 0 (will be created by users)
 
-## 🎯 Success Criteria
-
-- [x] PostgreSQL database created
-- [x] Backend API implemented
-- [x] Database seeded with schools
-- [x] Environment variables configured
-- [x] Backend deployed to Vercel
-- [ ] API responding to requests
-- [ ] Frontend deployed
-- [ ] Login working
-- [ ] CRUD operations working
-
-**Last Updated**: 2026-04-25 14:56 UTC
+**Last Updated**: 2026-04-25 21:50 UTC
