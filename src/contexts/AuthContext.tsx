@@ -1,10 +1,5 @@
 import { createContext, useContext, useState, useEffect, type ReactNode } from 'react';
-import {
-  getUserByEmail,
-  initializeDatabase,
-  updateUser,
-} from '../../lib/db-new';
-import { signToken, verifyToken, verifyPassword } from '../../lib/auth-local';
+import { authAPI } from '../lib/api-client';
 
 interface AuthUser {
   id: string;
@@ -30,20 +25,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Initialize database and check for existing session
+    // Check for existing session
     const init = async () => {
-      await initializeDatabase();
-
       const token = localStorage.getItem(TOKEN_KEY);
       if (token) {
-        const payload = verifyToken(token);
-        if (payload) {
+        try {
+          const response = await authAPI.me();
           setUser({
-            id: payload.userId,
-            email: payload.email,
-            role: payload.role,
+            id: response.data.id,
+            email: response.data.email,
+            role: response.data.role,
           });
-        } else {
+        } catch (error) {
           localStorage.removeItem(TOKEN_KEY);
         }
       }
@@ -55,36 +48,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const login = async (email: string, password: string): Promise<boolean> => {
     try {
-      const dbUser = await getUserByEmail(email);
+      const response = await authAPI.login(email, password);
+      const { accessToken, user } = response.data;
 
-      if (!dbUser || !dbUser.isActive) {
-        return false;
-      }
-
-      const isValid = await verifyPassword(password, dbUser.passwordHash);
-      if (!isValid) {
-        return false;
-      }
-
-      // Update last login
-      await updateUser({
-        ...dbUser,
-        lastLoginAt: Date.now(),
-      });
-
-      // Create token
-      const payload = {
-        userId: dbUser.id,
-        email: dbUser.email,
-        role: dbUser.role,
-      };
-      const token = signToken(payload);
-
-      localStorage.setItem(TOKEN_KEY, token);
+      localStorage.setItem(TOKEN_KEY, accessToken);
       setUser({
-        id: dbUser.id,
-        email: dbUser.email,
-        role: dbUser.role,
+        id: user.id,
+        email: user.email,
+        role: user.role,
       });
 
       return true;
@@ -94,7 +65,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  const logout = () => {
+  const logout = async () => {
+    try {
+      await authAPI.logout();
+    } catch (error) {
+      console.error('Logout error:', error);
+    }
     localStorage.removeItem(TOKEN_KEY);
     setUser(null);
   };
