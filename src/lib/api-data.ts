@@ -1,4 +1,4 @@
-import api, { schoolsAPI, applicationsAPI, dashboardAPI } from './api-client';
+import { schoolsAPI, applicationsAPI, dashboardAPI } from './api-client';
 import type { School, ApplicationStatus, DashboardStats, ApplicationActivity } from '../types';
 
 // User type for authentication
@@ -43,12 +43,12 @@ export async function initializeDatabase(): Promise<void> {
 }
 
 // User operations - these are handled by AuthContext, but we keep stubs for compatibility
-export async function getUserByEmail(email: string): Promise<User | undefined> {
+export async function getUserByEmail(_email: string): Promise<User | undefined> {
   // Not needed with API - AuthContext handles this
   return undefined;
 }
 
-export async function getUserById(id: string): Promise<User | undefined> {
+export async function getUserById(_id: string): Promise<User | undefined> {
   // Not needed with API - AuthContext handles this
   return undefined;
 }
@@ -129,7 +129,7 @@ export async function filterSchools(filters: {
 }
 
 // Application operations
-export async function getApplicationsByUser(userId: string): Promise<ApplicationWithUser[]> {
+export async function getApplicationsByUser(_userId: string): Promise<ApplicationWithUser[]> {
   try {
     const response = await applicationsAPI.getAll();
     // Backend already filters by user via JWT
@@ -210,13 +210,13 @@ export async function deleteApplication(id: string): Promise<void> {
 }
 
 // Activity operations - backend handles this automatically
-export async function getActivitiesByUser(userId: string): Promise<(ApplicationActivity & { userId: string })[]> {
+export async function getActivitiesByUser(_userId: string): Promise<(ApplicationActivity & { userId: string })[]> {
   // Could add an API endpoint for this if needed
   return [];
 }
 
 // Dashboard stats
-export async function getDashboardStats(userId: string): Promise<DashboardStats> {
+export async function getDashboardStats(_userId: string): Promise<DashboardStats> {
   try {
     const response = await dashboardAPI.getStats();
     return response.data;
