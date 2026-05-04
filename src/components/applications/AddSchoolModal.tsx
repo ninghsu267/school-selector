@@ -1,8 +1,8 @@
-import { useState, useEffect } from 'react';
-import { Modal, Input, List, Tag, Button, Empty, Spin, message } from 'antd';
+import { useState, useEffect, useMemo } from 'react';
+import { Modal, Input, Tag, Button, Empty, Spin, message } from 'antd';
 import { SearchOutlined, PlusOutlined } from '@ant-design/icons';
 import type { School } from '../../types';
-import { getAllSchools, addApplication, generateId, type ApplicationWithUser } from '../../../lib/db-new';
+import { getAllSchools, addApplication, generateId, type ApplicationWithUser, clearSchoolsCache } from '../../lib/api-data';
 import { useAuth } from '../../contexts/AuthContext';
 
 interface AddSchoolModalProps {
@@ -16,37 +16,53 @@ export default function AddSchoolModal({ open, onClose, onAdded, existingSchoolI
   const { user } = useAuth();
   const [searchTerm, setSearchTerm] = useState('');
   const [schools, setSchools] = useState<School[]>([]);
-  const [filteredSchools, setFilteredSchools] = useState<School[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
 
+  // Reset state when modal opens
   useEffect(() => {
     if (open) {
+      setSearchTerm('');
+      setError(null);
       loadSchools();
     }
   }, [open]);
 
-  useEffect(() => {
-    const existingIds = existingSchoolIds || [];
-    if (searchTerm) {
-      const term = searchTerm.toLowerCase();
-      setFilteredSchools(
-        schools.filter(s =>
-          s.name.toLowerCase().includes(term) &&
-          !existingIds.includes(s.id)
-        )
-      );
-    } else {
-      setFilteredSchools(schools.filter(s => !existingIds.includes(s.id)));
-    }
-  }, [searchTerm, schools, existingSchoolIds]);
-
   const loadSchools = async () => {
     setLoading(true);
-    const allSchools = await getAllSchools();
-    setSchools(allSchools);
-    setLoading(false);
+    setError(null);
+    try {
+      // Clear cache to force fresh fetch
+      clearSchoolsCache();
+      const allSchools = await getAllSchools();
+      if (!allSchools || allSchools.length === 0) {
+        setError('无法加载学校列表，请稍后重试');
+      }
+      setSchools(allSchools || []);
+    } catch (err) {
+      console.error('Error loading schools:', err);
+      setError('加载学校列表失败');
+      setSchools([]);
+    } finally {
+      setLoading(false);
+    }
   };
+
+  // Filter schools using useMemo for better performance and reliability
+  const filteredSchools = useMemo(() => {
+    const existingIds = new Set(existingSchoolIds || []);
+    let result = schools.filter(s => !existingIds.has(s.id));
+
+    if (searchTerm.trim()) {
+      const term = searchTerm.toLowerCase().trim();
+      result = result.filter(s =>
+        s.name && s.name.toLowerCase().includes(term)
+      );
+    }
+
+    return result;
+  }, [searchTerm, schools, existingSchoolIds]);
 
   const handleAddSchool = async (school: School) => {
     if (!user) {
@@ -61,10 +77,8 @@ export default function AddSchoolModal({ open, onClose, onAdded, existingSchoolI
         userId: user.id,
         schoolId: school.id,
         schoolName: school.name,
-        status: '待提交',
-        submitDate: null,
-        examDate: null,
-        interviewDate: null,
+        status: '',
+        latestUpdateDate: null,
         applicationMethod: '',
         openGrades: '',
         notes: '',
@@ -73,11 +87,11 @@ export default function AddSchoolModal({ open, onClose, onAdded, existingSchoolI
       };
       await addApplication(newApp);
       message.success(`已添加 ${school.name} 到申请清单`);
-      setSearchTerm('');
       onAdded();
       onClose();
-    } catch (error) {
-      message.error('添加失败');
+    } catch (error: any) {
+      const msg = error?.response?.data?.error || '添加失败';
+      message.error(msg);
     }
     setAdding(false);
   };
@@ -94,8 +108,8 @@ export default function AddSchoolModal({ open, onClose, onAdded, existingSchoolI
       open={open}
       onCancel={onClose}
       footer={null}
-      width={500}
-      destroyOnClose
+      width={560}
+      destroyOnHidden
     >
       <Input
         placeholder="搜索学校名称..."
@@ -109,52 +123,57 @@ export default function AddSchoolModal({ open, onClose, onAdded, existingSchoolI
 
       {loading ? (
         <div style={{ textAlign: 'center', padding: 40 }}>
-          <Spin />
+          <Spin tip="加载学校列表..." />
+        </div>
+      ) : error ? (
+        <div style={{ textAlign: 'center', padding: 40 }}>
+          <p className="text-red-500">{error}</p>
+          <Button onClick={loadSchools} style={{ marginTop: 8 }}>
+            重试
+          </Button>
         </div>
       ) : filteredSchools.length === 0 ? (
-        <Empty description="没有找到可添加的学校" />
-      ) : (
-        <List
-          dataSource={filteredSchools.slice(0, 20)}
-          renderItem={(school) => (
-            <List.Item
-              actions={[
-                <Button
-                  type="primary"
-                  size="small"
-                  icon={<PlusOutlined />}
-                  onClick={() => handleAddSchool(school)}
-                  loading={adding}
-                >
-                  添加
-                </Button>
-              ]}
-            >
-              <List.Item.Meta
-                title={
-                  <div className="flex items-center gap-2">
-                    <span>{school.name}</span>
-                    {school.band && (
-                      <Tag color={getBandColor(school.band)}>{school.band}</Tag>
-                    )}
-                    {school.type && <Tag>{school.type}</Tag>}
-                  </div>
-                }
-                description={
-                  <div className="text-sm text-gray-500">
-                    {school.district} · {school.instructionMode} · {school.gender}
-                  </div>
-                }
-              />
-            </List.Item>
-          )}
-          style={{ maxHeight: 400, overflow: 'auto' }}
+        <Empty
+          description={searchTerm.trim() ? '没有找到匹配的学校' : '没有找到可添加的学校'}
         />
-      )}
-
-      {filteredSchools.length > 20 && (
-        <div className="text-center text-gray-500 text-sm mt-2">
-          显示前20条结果，请使用搜索筛选
+      ) : (
+        <div style={{ maxHeight: 400, overflow: 'auto' }}>
+          <div className="text-gray-500 text-sm mb-2">
+            共 {filteredSchools.length} 所学校
+          </div>
+          {filteredSchools.map((school) => (
+            <div
+              key={school.id}
+              className="flex items-center justify-between py-3 px-2 border-b border-gray-100 hover:bg-gray-50"
+            >
+              <div className="flex-1 min-w-0 mr-3">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="font-medium">{school.name}</span>
+                  {school.band && (
+                    <Tag color={getBandColor(school.band)}>{school.band}</Tag>
+                  )}
+                  {school.type && <Tag>{school.type}</Tag>}
+                </div>
+                <div className="text-sm text-gray-500 mt-1">
+                  {school.district || '-'} · {(school as any).instruction_mode || (school as any).instructionMode || '-'} · {school.gender || '-'}
+                </div>
+              </div>
+              <Button
+                type="primary"
+                size="small"
+                icon={<PlusOutlined />}
+                onClick={() => handleAddSchool(school)}
+                loading={adding}
+              >
+                添加
+              </Button>
+            </div>
+          ))}
+          {filteredSchools.length > 50 && (
+            <div className="text-center text-gray-500 text-sm mt-2 py-2">
+              显示前 {filteredSchools.length} 条结果
+            </div>
+          )}
         </div>
       )}
     </Modal>

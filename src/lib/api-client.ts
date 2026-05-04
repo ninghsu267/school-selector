@@ -86,6 +86,8 @@ export const applicationsAPI = {
   delete: (id: string) => api.delete(`/api/applications/${id}`),
 
   export: () => api.get('/api/applications/export'),
+
+  getLogs: (id: string) => api.get(`/api/applications/${id}/logs`),
 };
 
 // Dashboard API

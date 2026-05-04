@@ -23,6 +23,7 @@ export interface School {
 
 // Application Status Enum (Simplified Chinese)
 export type ApplicationStatus =
+  | ''
   | '待提交'
   | '已提交'
   | '待考试'
@@ -38,9 +39,7 @@ export interface Application {
   schoolId: string;
   schoolName: string;
   status: ApplicationStatus;
-  submitDate: string | null;
-  examDate: string | null;
-  interviewDate: string | null;
+  latestUpdateDate: string | null;
   applicationMethod: string;
   openGrades: string;
   notes: string;

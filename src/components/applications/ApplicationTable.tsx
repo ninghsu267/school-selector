@@ -1,13 +1,14 @@
-import { useNavigate } from 'react-router-dom';
 import { Table, Button, Tag, Space, Popconfirm } from 'antd';
-import { EditOutlined, DeleteOutlined } from '@ant-design/icons';
+import { EditOutlined, DeleteOutlined, FileTextOutlined } from '@ant-design/icons';
 import type { School } from '../../types';
-import type { ApplicationWithUser } from '../../../lib/db-new';
+import type { ApplicationWithUser } from '../../lib/api-data';
+import { formatDate } from '../../lib/utils';
 
 interface ApplicationTableProps {
   applications: ApplicationWithUser[];
   onEdit: (application: ApplicationWithUser) => void;
   onDelete: (application: ApplicationWithUser) => void;
+  onViewLog?: (application: ApplicationWithUser) => void;
   loading?: boolean;
   schoolsMap?: Map<string, School>;
 }
@@ -23,12 +24,16 @@ const statusColors: Record<string, string> = {
   '已退出': 'default',
 };
 
-export default function ApplicationTable({ applications, onEdit, onDelete, loading = false }: ApplicationTableProps) {
-  const navigate = useNavigate();
+const getBandTagColor = (band: string): string => {
+  if (band.startsWith('1')) return 'blue';
+  if (band.startsWith('2')) return 'orange';
+  if (band.startsWith('3')) return 'green';
+  return 'default';
+};
 
+export default function ApplicationTable({ applications, onEdit, onDelete, onViewLog, loading = false, schoolsMap }: ApplicationTableProps) {
   const handleSchoolNameClick = (application: ApplicationWithUser) => {
-    // Navigate to schools page with school ID as a query parameter
-    navigate(`/schools?schoolId=${application.schoolId}`);
+    window.open(`/schools?schoolId=${application.schoolId}`, '_blank');
   };
 
   const columns = [
@@ -37,14 +42,23 @@ export default function ApplicationTable({ applications, onEdit, onDelete, loadi
       dataIndex: 'schoolName',
       key: 'schoolName',
       width: 200,
-      render: (schoolName: string, record: ApplicationWithUser) => (
-        <button
-          onClick={() => handleSchoolNameClick(record)}
-          className="text-teal-600 cursor-pointer bg-transparent border-none p-0 text-left font-medium"
-        >
-          {schoolName}
-        </button>
-      ),
+      render: (schoolName: string, record: ApplicationWithUser) => {
+        const school = schoolsMap?.get(record.schoolId);
+        const band = school?.band;
+        return (
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => handleSchoolNameClick(record)}
+              className="text-teal-600 cursor-pointer bg-transparent border-none p-0 text-left font-medium"
+            >
+              {schoolName}
+            </button>
+            {band && (
+              <Tag color={getBandTagColor(band)}>{band}</Tag>
+            )}
+          </div>
+        );
+      },
     },
     {
       title: '状态',
@@ -52,29 +66,24 @@ export default function ApplicationTable({ applications, onEdit, onDelete, loadi
       key: 'status',
       width: 100,
       render: (status: string) => (
-        <Tag color={statusColors[status] || 'default'}>{status}</Tag>
+        <Tag color={statusColors[status] || 'default'}>{status || '-'}</Tag>
       ),
     },
     {
-      title: '提交日期',
-      dataIndex: 'submitDate',
-      key: 'submitDate',
-      width: 120,
-      render: (date: string | null) => date || '-',
+      title: '地区',
+      key: 'district',
+      width: 100,
+      render: (_: unknown, record: ApplicationWithUser) => {
+        const district = schoolsMap?.get(record.schoolId)?.district;
+        return district || '-';
+      },
     },
     {
-      title: '考试日期',
-      dataIndex: 'examDate',
-      key: 'examDate',
-      width: 120,
-      render: (date: string | null) => date || '-',
-    },
-    {
-      title: '面试日期',
-      dataIndex: 'interviewDate',
-      key: 'interviewDate',
-      width: 120,
-      render: (date: string | null) => date || '-',
+      title: '最近里程碑',
+      dataIndex: 'latestUpdateDate',
+      key: 'latestUpdateDate',
+      width: 140,
+      render: (date: string | null) => formatDate(date),
     },
     {
       title: '备注',
@@ -89,6 +98,14 @@ export default function ApplicationTable({ applications, onEdit, onDelete, loadi
       fixed: 'right' as const,
       render: (_: unknown, record: ApplicationWithUser) => (
         <Space>
+          {onViewLog && (
+            <Button
+              type="text"
+              icon={<FileTextOutlined />}
+              onClick={() => onViewLog(record)}
+              title="日誌"
+            />
+          )}
           <Button
             type="text"
             icon={<EditOutlined />}
@@ -116,6 +133,7 @@ export default function ApplicationTable({ applications, onEdit, onDelete, loadi
       pagination={{ pageSize: 100, showSizeChanger: true, pageSizeOptions: ['20', '50', '100', '200'] }}
       size="middle"
       scroll={{ x: 1000 }}
+      sticky
     />
   );
 }

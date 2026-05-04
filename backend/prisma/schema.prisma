@@ -30,27 +30,49 @@ model applications {
   user_id                String
   school_id              String
   school_name            String
-  status                 ApplicationStatus        @default(PENDING_SUBMISSION)
-  submit_date            DateTime?
-  exam_date              DateTime?
-  interview_date         DateTime?
+  status                 ApplicationStatus?
+  latest_update_date     DateTime?
   application_method     String?
   open_grades            String?
   notes                  String?
   createdAt              DateTime                 @default(now())
   updatedAt              DateTime                 @updatedAt
   application_activities application_activities[]
+  application_logs       application_logs[]
   schools                schools                  @relation(fields: [school_id], references: [id])
   users                  users                    @relation(fields: [user_id], references: [id], onDelete: Cascade)
 
   @@unique([user_id, school_id])
-  @@index([exam_date])
-  @@index([interview_date])
+  @@index([latest_update_date])
   @@index([school_id])
   @@index([status])
   @@index([updatedAt])
   @@index([user_id])
   @@map("applications")
+}
+
+model application_logs {
+  id             String       @id @default(uuid())
+  application_id String
+  user_id        String
+  action         LogAction
+  field_name     String?
+  old_value      String?
+  new_value      String?
+  createdAt      DateTime     @default(now())
+  applications   applications @relation(fields: [application_id], references: [id], onDelete: Cascade)
+  users          users        @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@index([application_id])
+  @@index([createdAt])
+  @@map("application_logs")
+}
+
+enum LogAction {
+  created
+  status_changed
+  field_updated
+  deleted
 }
 
 model schools {
@@ -95,6 +117,7 @@ model users {
   updatedAt              DateTime                 @updatedAt
   lastLoginAt            DateTime?
   application_activities application_activities[]
+  application_logs       application_logs[]
   applications           applications[]
 
   @@map("users")

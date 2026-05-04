@@ -259,6 +259,8 @@ export async function getDashboardStats(): Promise<DashboardStats> {
   const now = new Date();
   const weekFromNow = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
 
+  const terminalStatuses = ['已录取', '已拒绝', '已退出'];
+
   for (const app of applications) {
     statusBreakdown[app.status]++;
 
@@ -267,13 +269,9 @@ export async function getDashboardStats(): Promise<DashboardStats> {
     }
 
     // Check for upcoming events within 7 days
-    const examDate = app.examDate ? new Date(app.examDate) : null;
-    const interviewDate = app.interviewDate ? new Date(app.interviewDate) : null;
+    const latestDate = app.latestUpdateDate ? new Date(app.latestUpdateDate) : null;
 
-    if (examDate && examDate >= now && examDate <= weekFromNow) {
-      upcomingEvents++;
-    }
-    if (interviewDate && interviewDate >= now && interviewDate <= weekFromNow) {
+    if (latestDate && latestDate >= now && latestDate <= weekFromNow && !terminalStatuses.includes(app.status)) {
       upcomingEvents++;
     }
   }

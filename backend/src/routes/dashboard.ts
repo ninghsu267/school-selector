@@ -13,6 +13,7 @@ export default async function dashboardRoutes(fastify: FastifyInstance) {
     });
 
     const statusBreakdown: Record<string, number> = {
+      '': 0,
       '待提交': 0,
       '已提交': 0,
       '待考试': 0,
@@ -27,20 +28,21 @@ export default async function dashboardRoutes(fastify: FastifyInstance) {
     let upcomingEvents = 0;
     const now = new Date();
     const weekFromNow = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
+    const terminalStatuses = ['ACCEPTED', 'REJECTED', 'WITHDRAWN'];
 
     for (const app of applications) {
       const clientStatus = toClientStatus(app.status);
-      statusBreakdown[clientStatus]++;
+      statusBreakdown[clientStatus] = (statusBreakdown[clientStatus] || 0) + 1;
 
       if (clientStatus === '待提交') {
         pendingSubmission++;
       }
 
-      if (app.exam_date && app.exam_date >= now && app.exam_date <= weekFromNow) {
-        upcomingEvents++;
-      }
-      if (app.interview_date && app.interview_date >= now && app.interview_date <= weekFromNow) {
-        upcomingEvents++;
+      // Count upcoming events: latest_update_date within next 7 days and not terminal status
+      if (app.latest_update_date && app.latest_update_date >= now && app.latest_update_date <= weekFromNow) {
+        if (!terminalStatuses.includes(app.status || '')) {
+          upcomingEvents++;
+        }
       }
     }
 

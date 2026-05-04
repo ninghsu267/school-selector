@@ -18,13 +18,11 @@ export interface ApplicationWithUser {
   userId: string;
   schoolId: string;
   schoolName: string;
-  status: ApplicationStatus;
-  submitDate: string | null;
-  examDate: string | null;
-  interviewDate: string | null;
-  applicationMethod: string;
-  openGrades: string;
-  notes: string;
+  status: ApplicationStatus | '';
+  latestUpdateDate: string | null;
+  applicationMethod: string | null;
+  openGrades: string | null;
+  notes: string | null;
   createdAt: number;
   updatedAt: number;
 }
@@ -135,9 +133,7 @@ export async function getApplicationsByUser(_userId: string): Promise<Applicatio
     // Backend already filters by user via JWT
     return response.data.map((app: any) => ({
       ...app,
-      submitDate: app.submitDate || null,
-      examDate: app.examDate || null,
-      interviewDate: app.interviewDate || null,
+      latestUpdateDate: app.latestUpdateDate || null,
       createdAt: new Date(app.createdAt).getTime(),
       updatedAt: new Date(app.updatedAt).getTime(),
     }));
@@ -164,9 +160,7 @@ export async function addApplication(application: ApplicationWithUser): Promise<
       schoolId: application.schoolId,
       schoolName: application.schoolName,
       status: application.status,
-      submitDate: application.submitDate,
-      examDate: application.examDate,
-      interviewDate: application.interviewDate,
+      latestUpdateDate: application.latestUpdateDate,
       applicationMethod: application.applicationMethod,
       openGrades: application.openGrades,
       notes: application.notes,
@@ -185,9 +179,7 @@ export async function updateApplication(application: ApplicationWithUser): Promi
       schoolId: application.schoolId,
       schoolName: application.schoolName,
       status: application.status,
-      submitDate: application.submitDate,
-      examDate: application.examDate,
-      interviewDate: application.interviewDate,
+      latestUpdateDate: application.latestUpdateDate,
       applicationMethod: application.applicationMethod,
       openGrades: application.openGrades,
       notes: application.notes,
@@ -209,10 +201,30 @@ export async function deleteApplication(id: string): Promise<void> {
   }
 }
 
-// Activity operations - backend handles this automatically
-export async function getActivitiesByUser(_userId: string): Promise<(ApplicationActivity & { userId: string })[]> {
-  // Could add an API endpoint for this if needed
-  return [];
+// Application log type
+export interface ApplicationLog {
+  id: string;
+  applicationId: string;
+  userId: string;
+  action: 'created' | 'status_changed' | 'field_updated' | 'deleted';
+  fieldName: string | null;
+  oldValue: string | null;
+  newValue: string | null;
+  createdAt: string;
+}
+
+// Get application logs
+export async function getApplicationLogs(applicationId: string): Promise<ApplicationLog[]> {
+  try {
+    const response = await applicationsAPI.getLogs(applicationId);
+    return response.data.map((log: any) => ({
+      ...log,
+      createdAt: log.createdAt,
+    }));
+  } catch (error) {
+    console.error('Error fetching application logs:', error);
+    return [];
+  }
 }
 
 // Dashboard stats

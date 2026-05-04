@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
-import { Input, Button } from 'antd';
-import { SearchOutlined, PlusOutlined } from '@ant-design/icons';
+import { Input, Button, Select, Tag } from 'antd';
+import { SearchOutlined, PlusOutlined, FilterOutlined, CloseCircleOutlined } from '@ant-design/icons';
 import StatsCards from '../components/dashboard/StatsCards';
 import NewsSection from '../components/dashboard/NewsSection';
 import {
@@ -15,18 +15,20 @@ import { useAuth } from '../contexts/AuthContext';
 import type { School } from '../types';
 import ApplicationTable from '../components/applications/ApplicationTable';
 import ApplicationEdit from '../components/applications/ApplicationEdit';
+import ApplicationLogModal from '../components/applications/ApplicationLogModal';
 import AddSchoolModal from '../components/applications/AddSchoolModal';
 
 // Status priority for sorting: lower number = higher priority
 const STATUS_PRIORITY: Record<string, number> = {
-  '待考试': 1,
-  '已考试': 2,
-  '面试中': 3,
-  '已录取': 4,
-  '已拒绝': 5,
-  '已退出': 6,
-  '已提交': 7,
-  '待提交': 8,
+  '面试中': 1,
+  '待考试': 2,
+  '待提交': 3,
+  '已考试': 4,
+  '已提交': 5,
+  '已录取': 6,
+  '已拒绝': 7,
+  '已退出': 8,
+  '': 9,
 };
 
 export default function Dashboard() {
@@ -37,6 +39,7 @@ export default function Dashboard() {
     upcomingEvents: 0,
     completed: 0,
     statusBreakdown: {
+      '': 0,
       '待提交': 0,
       '已提交': 0,
       '待考试': 0,
@@ -50,16 +53,30 @@ export default function Dashboard() {
   const [applications, setApplications] = useState<ApplicationWithUser[]>([]);
   const [loading, setLoading] = useState(true);
   const [editingApp, setEditingApp] = useState<ApplicationWithUser | null>(null);
+  const [viewingLogApp, setViewingLogApp] = useState<ApplicationWithUser | null>(null);
   const [schoolsMap, setSchoolsMap] = useState<Map<string, School>>(new Map());
   const [searchTerm, setSearchTerm] = useState('');
+  const [districtFilter, setDistrictFilter] = useState<string>('');
+  const [statusFilter, setStatusFilter] = useState<string | null>(null);
   const [addModalOpen, setAddModalOpen] = useState(false);
 
-  // Filter applications by search term
-  const filteredApplications = searchTerm
-    ? (applications || []).filter(app =>
-        app?.schoolName?.toLowerCase().includes(searchTerm.toLowerCase())
-      )
-    : applications || [];
+  // Extract unique districts from schools for the filter dropdown
+  const districtOptions = Array.from(
+    new Set(
+      Array.from(schoolsMap.values())
+        .map(s => s.district)
+        .filter(Boolean)
+        .sort()
+    )
+  );
+
+  // Filter applications by search term, district, and status
+  const filteredApplications = (applications || []).filter(app => {
+    const matchesSearch = !searchTerm || app?.schoolName?.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesDistrict = !districtFilter || schoolsMap.get(app.schoolId)?.district === districtFilter;
+    const matchesStatus = statusFilter === null || app.status === statusFilter;
+    return matchesSearch && matchesDistrict && matchesStatus;
+  });
 
   const loadApplications = async () => {
     if (!user?.id) {
@@ -117,14 +134,32 @@ export default function Dashboard() {
         <h1 className="text-2xl font-bold">总览 Dashboard</h1>
       </div>
 
-      <StatsCards stats={stats} loading={loading} />
+      <StatsCards
+        stats={stats}
+        loading={loading}
+        activeStatus={statusFilter}
+        onStatusClick={setStatusFilter}
+      />
 
       {/* Main Content - Two Column Layout */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Left Column - My Applications (2/3) */}
         <div className="lg:col-span-2 bg-white rounded-lg shadow-sm border border-gray-200 flex flex-col" style={{ maxHeight: 'calc(100vh - 300px)' }}>
           <div className="bg-white p-4 border-b border-gray-200 flex items-center justify-between rounded-t-lg shrink-0 sticky top-0 z-10">
-            <h2 className="text-lg font-semibold">我的申请 My Applications</h2>
+            <div className="flex items-center gap-3">
+              <h2 className="text-lg font-semibold">我的申请 My Applications</h2>
+              {statusFilter !== null && (
+                <Tag
+                  color="teal"
+                  closable
+                  onClose={() => setStatusFilter(null)}
+                  className="flex items-center gap-1"
+                >
+                  <FilterOutlined />
+                  {statusFilter || '无状态'}
+                </Tag>
+              )}
+            </div>
             <div className="flex items-center gap-4">
               <p className="text-gray-500 text-sm">{filteredApplications.length} 项申请</p>
               <Button
@@ -138,14 +173,22 @@ export default function Dashboard() {
           </div>
 
           {/* Search Bar */}
-          <div className="p-4 border-b border-gray-200 shrink-0 sticky top-[73px] z-10 bg-white">
+          <div className="p-4 border-b border-gray-200 shrink-0 sticky top-[73px] z-10 bg-white flex items-center gap-3">
             <Input
               placeholder="搜索学校名称..."
               prefix={<SearchOutlined />}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               allowClear
-              style={{ maxWidth: 300 }}
+              style={{ maxWidth: 200 }}
+            />
+            <Select
+              placeholder="筛选地区"
+              allowClear
+              value={districtFilter || undefined}
+              onChange={(value) => setDistrictFilter(value || '')}
+              style={{ minWidth: 140 }}
+              options={districtOptions.map(d => ({ label: d, value: d }))}
             />
           </div>
 
@@ -159,6 +202,7 @@ export default function Dashboard() {
                 applications={filteredApplications}
                 onEdit={(app) => setEditingApp(app)}
                 onDelete={handleDelete}
+                onViewLog={(app) => setViewingLogApp(app)}
                 schoolsMap={schoolsMap}
               />
             )}
@@ -176,6 +220,14 @@ export default function Dashboard() {
           application={editingApp}
           onSave={handleSave}
           onClose={() => setEditingApp(null)}
+        />
+      )}
+
+      {viewingLogApp && (
+        <ApplicationLogModal
+          applicationId={viewingLogApp.id}
+          schoolName={viewingLogApp.schoolName}
+          onClose={() => setViewingLogApp(null)}
         />
       )}
 

@@ -38,6 +38,7 @@ export function formatDateTime(timestamp: number): string {
 // Get status color class
 export function getStatusColor(status: ApplicationStatus): string {
   const colors: Record<ApplicationStatus, string> = {
+    '': 'bg-gray-50 text-gray-400 border-gray-200',
     '待提交': 'bg-gray-100 text-gray-800 border-gray-200',
     '已提交': 'bg-teal-100 text-teal-800 border-teal-200',
     '待考试': 'bg-yellow-100 text-yellow-800 border-yellow-200',
@@ -47,7 +48,7 @@ export function getStatusColor(status: ApplicationStatus): string {
     '已拒绝': 'bg-red-100 text-red-800 border-red-200',
     '已退出': 'bg-gray-100 text-gray-500 border-gray-200',
   };
-  return colors[status];
+  return colors[status] || 'bg-gray-50 text-gray-400 border-gray-200';
 }
 
 // Get band color based on prefix
@@ -86,6 +87,7 @@ export function getBandColor(band: string): string {
 
 // Constants
 export const APPLICATION_STATUSES: ApplicationStatus[] = [
+  '',
   '待提交',
   '已提交',
   '待考试',

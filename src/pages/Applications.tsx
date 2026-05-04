@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import StatusTabs from '../components/applications/StatusTabs';
 import ApplicationCard from '../components/applications/ApplicationCard';
 import ApplicationEdit from '../components/applications/ApplicationEdit';
+import ApplicationLogModal from '../components/applications/ApplicationLogModal';
 import { getApplicationsByUser, updateApplication, deleteApplication, type ApplicationWithUser } from '../lib/api-data';
 import { APPLICATION_STATUSES } from '../lib/utils';
 import { useAuth } from '../contexts/AuthContext';
@@ -12,6 +13,7 @@ export default function Applications() {
   const [loading, setLoading] = useState(true);
   const [activeStatus, setActiveStatus] = useState('');
   const [editingApp, setEditingApp] = useState<ApplicationWithUser | null>(null);
+  const [viewingLogApp, setViewingLogApp] = useState<ApplicationWithUser | null>(null);
 
   // Load applications from API
   const loadApplications = async () => {
@@ -81,6 +83,7 @@ export default function Applications() {
               application={app}
               onEdit={() => setEditingApp(app)}
               onDelete={() => handleDelete(app.id)}
+              onViewLog={() => setViewingLogApp(app)}
             />
           ))}
         </div>
@@ -91,6 +94,14 @@ export default function Applications() {
           application={editingApp}
           onSave={handleSave}
           onClose={() => setEditingApp(null)}
+        />
+      )}
+
+      {viewingLogApp && (
+        <ApplicationLogModal
+          applicationId={viewingLogApp.id}
+          schoolName={viewingLogApp.schoolName}
+          onClose={() => setViewingLogApp(null)}
         />
       )}
     </div>

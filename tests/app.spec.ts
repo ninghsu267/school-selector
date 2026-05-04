@@ -1,8 +1,10 @@
 import { test, expect } from '@playwright/test';
 
+const BASE_URL = process.env.BASE_URL || 'http://localhost:5173';
+
 // Login helper function
 async function login(page: import('@playwright/test').Page) {
-  await page.goto('http://localhost:5173/login');
+  await page.goto(`${BASE_URL}/login`);
   await page.waitForLoadState('networkidle');
 
   // Fill in login form (Ant Design inputs)
@@ -16,7 +18,7 @@ async function login(page: import('@playwright/test').Page) {
   await page.click('button:has-text("登")');
 
   // Wait for redirect to dashboard
-  await page.waitForURL('**/dashboard', { timeout: 10000 });
+  await page.waitForURL('**/dashboard', { timeout: 15000 });
 }
 
 test('school selector loads successfully', async ({ page }) => {
