@@ -3,7 +3,7 @@ import axios from 'axios';
 // In production with Vercel Services, backend is at /_/backend
 // In development, use localhost:3001
 const API_URL = import.meta.env.PROD
-  ? '/_/backend'
+  ? ''
   : (import.meta.env.VITE_API_URL || 'http://localhost:3001');
 
 const api = axios.create({
